@@ -31,7 +31,7 @@
       line-height: 1.55;
       padding: 24px 20px 60px;
     }
-    .container { max-width: 1160px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
     .top-nav {
       display: flex;
       justify-content: space-between;
@@ -39,11 +39,15 @@
       margin-bottom: 20px;
     }
     .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--primary);
       text-decoration: none;
     }
+    .back-link:hover { text-decoration: underline; }
     .mode-tag {
       font-size: 12px;
       font-weight: 600;
@@ -56,11 +60,11 @@
     /* 2-Column Detail Layout: Left Sidebar Info, Right Offset Questions */
     .detail-layout {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 28px;
       align-items: start;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .detail-layout { grid-template-columns: 1fr; }
     }
 
@@ -70,11 +74,18 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .detail-sidebar { position: static; }
+    }
+    .sidebar-accent {
+      height: 6px;
+      background: linear-gradient(90deg, #2563eb, #0284c7);
+    }
+    .sidebar-inner {
+      padding: 22px;
     }
 
     .tag-row {
@@ -96,7 +107,37 @@
       font-size: 19px;
       font-weight: 700;
       line-height: 1.35;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-desc {
+      font-size: 13.5px;
+      color: var(--text-sec);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-mini {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-mini-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-mini-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .info-list {
@@ -112,7 +153,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .info-label { color: var(--muted); }
+    .info-label { color: var(--muted); flex-shrink: 0; }
     .info-val { font-weight: 600; color: var(--text); text-align: right; word-break: break-word; }
 
     .sidebar-actions {
@@ -126,7 +167,7 @@
       color: var(--primary);
       font-size: 14px;
       font-weight: 700;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 9px;
       text-align: center;
     }
@@ -144,7 +185,7 @@
     .btn:hover { background: var(--soft); }
     .btn-primary {
       width: 100%;
-      padding: 11px 16px;
+      padding: 12px 16px;
       border: none;
       border-radius: 9px;
       background: var(--primary);
@@ -152,15 +193,25 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
     }
     .btn-primary:hover { background: var(--primary-hover); }
 
     /* Right Column slightly lowered */
     .questions-column {
-      margin-top: 26px;
+      margin-top: 28px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .questions-column { margin-top: 0; }
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
     .card {
@@ -239,37 +290,63 @@
     </div>
 
     <div class="detail-layout">
-      <!-- Kiri: Detail Deskripsi Kuis -->
+      <!-- Kiri: Detail Lengkap Kuis -->
       <aside class="detail-sidebar">
-        <div class="tag-row" id="tagRow"></div>
-        <h1 id="titleEl"></h1>
+        <div class="sidebar-accent"></div>
+        <div class="sidebar-inner">
+          <div class="tag-row" id="tagRow"></div>
+          <h1 id="titleEl"></h1>
+          <p class="quiz-desc" id="descEl"></p>
 
-        <div class="info-list">
-          <div class="info-item">
-            <span class="info-label">Jumlah Soal</span>
-            <span class="info-val" id="infoTotal">-</span>
+          <div class="stat-mini-grid">
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="statTotal">-</div>
+              <div class="stat-mini-lbl">Total Pertanyaan</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="statTime">-</div>
+              <div class="stat-mini-lbl">Estimasi Waktu</div>
+            </div>
           </div>
-          <div class="info-item">
-            <span class="info-label">Sumber Materi</span>
-            <span class="info-val" id="infoSource">-</span>
-          </div>
-          <div class="info-item" id="infoDateRow">
-            <span class="info-label">Tanggal Dibuat</span>
-            <span class="info-val" id="infoDate">-</span>
-          </div>
-        </div>
 
-        <div class="sidebar-actions">
-          <div class="score-pill hidden" id="scoreEl">Skor: 0%</div>
-          <button class="btn-primary" id="startPlayBtn" type="button">Kerjakan Kuis</button>
-          <button class="btn hidden" id="backDetailBtn" type="button">Kembali ke Detail</button>
-          <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
-          <button class="btn hidden" id="resetBtn" type="button">Ulangi</button>
+          <div class="info-list">
+            <div class="info-item">
+              <span class="info-label">Komposisi Tipe</span>
+              <span class="info-val" id="infoComp">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Soal Bergambar</span>
+              <span class="info-val" id="infoImgCount">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tingkat Kesulitan</span>
+              <span class="info-val" id="infoDiff">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Sumber Materi</span>
+              <span class="info-val" id="infoSource">-</span>
+            </div>
+            <div class="info-item" id="infoDateRow">
+              <span class="info-label">Tanggal Dibuat</span>
+              <span class="info-val" id="infoDate">-</span>
+            </div>
+          </div>
+
+          <div class="sidebar-actions">
+            <div class="score-pill hidden" id="scoreEl">Skor: 0%</div>
+            <button class="btn-primary" id="startPlayBtn" type="button">Kerjakan Kuis</button>
+            <button class="btn hidden" id="backDetailBtn" type="button">Kembali ke Detail</button>
+            <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
+            <button class="btn hidden" id="resetBtn" type="button">Ulangi</button>
+          </div>
         </div>
       </aside>
 
-      <!-- Kanan: Daftar Soal (sedikit lebih turun) -->
-      <section class="questions-column" id="quizRoot"></section>
+      <!-- Kanan: Daftar Soal (agak turun) -->
+      <section class="questions-column">
+        <div class="section-heading">Daftar Pertanyaan</div>
+        <div id="quizRoot"></div>
+      </section>
     </div>
   </div>
 
@@ -278,7 +355,12 @@
     const root = document.getElementById("quizRoot");
     const tagRow = document.getElementById("tagRow");
     const titleEl = document.getElementById("titleEl");
-    const infoTotal = document.getElementById("infoTotal");
+    const descEl = document.getElementById("descEl");
+    const statTotal = document.getElementById("statTotal");
+    const statTime = document.getElementById("statTime");
+    const infoComp = document.getElementById("infoComp");
+    const infoImgCount = document.getElementById("infoImgCount");
+    const infoDiff = document.getElementById("infoDiff");
     const infoSource = document.getElementById("infoSource");
     const infoDateRow = document.getElementById("infoDateRow");
     const infoDate = document.getElementById("infoDate");
@@ -355,6 +437,30 @@
       }
     }
 
+    function computeStats() {
+      const list = QUIZ_DATA.daftar_soal || [];
+      const counts = { pilihan_ganda: 0, benar_salah: 0, esai: 0 };
+      let imgCount = 0;
+
+      list.forEach(s => {
+        const t = s.tipe || "pilihan_ganda";
+        if (counts[t] !== undefined) counts[t]++;
+        const hasOptImg = s.opsi && typeof s.opsi === "object" && Object.values(s.opsi).some(v => typeof v === "object" && v && v.image_url);
+        if (s.image_url || hasOptImg) imgCount++;
+      });
+
+      const parts = [];
+      if (counts.pilihan_ganda) parts.push(`${counts.pilihan_ganda} Pilihan Ganda`);
+      if (counts.benar_salah) parts.push(`${counts.benar_salah} Benar/Salah`);
+      if (counts.esai) parts.push(`${counts.esai} Esai`);
+
+      statTotal.textContent = `${list.length} Soal`;
+      statTime.textContent = `~${Math.max(2, Math.round(list.length * 1.5))} Menit`;
+      infoComp.textContent = parts.join(", ") || "-";
+      infoImgCount.textContent = imgCount > 0 ? `${imgCount} dari ${list.length} soal` : "Tidak ada (Teks)";
+      infoDiff.textContent = QUIZ_DATA.tingkat_kesulitan || "Sedang";
+    }
+
     function render() {
       userAnswers = {};
       allVisible = false;
@@ -369,7 +475,7 @@
       }
 
       titleEl.textContent = QUIZ_DATA.judul_materi || "Detail Kuis";
-      infoTotal.textContent = `${QUIZ_DATA.daftar_soal.length} Soal`;
+      descEl.textContent = QUIZ_DATA.deskripsi || `Kuis latihan yang disusun otomatis dari materi ${QUIZ_DATA.sumber_file || "pembelajaran"}.`;
       infoSource.textContent = QUIZ_DATA.sumber_file || "-";
       if (QUIZ_DATA.created_at) {
         infoDateRow.classList.remove("hidden");
@@ -378,6 +484,7 @@
         infoDateRow.classList.add("hidden");
       }
 
+      computeStats();
       syncModeUI();
       updateScore();
 

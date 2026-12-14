@@ -255,15 +255,17 @@ def seed_sample_quizzes():
         ]
 
         meta_map = {
-            "demo-net-01": ("Mahasiswa", "Jaringan Komputer"),
-            "demo-tcp-02": ("Mahasiswa", "Jaringan Komputer"),
-            "demo-mix-03": ("SMA/SMK Kelas 11", "Jaringan Komputer"),
-            "demo-imgopt-04": ("Mahasiswa", "Cloud Computing"),
+            "demo-net-01": ("Mahasiswa", "Jaringan Komputer", "Menguji pemahaman mengenai topologi jaringan dasar (Star), fungsi Switch pada Layer 2, dan peran Router pada Layer 3 Model OSI.", "Sedang"),
+            "demo-tcp-02": ("Mahasiswa", "Jaringan Komputer", "Latihan konsep protokol Transport Layer yang membandingkan keandalan koneksi TCP (Three-Way Handshake) dan kecepatan UDP.", "Mudah"),
+            "demo-mix-03": ("Mahasiswa", "Jaringan Komputer", "Kuis campuran seputar pengalamatan IPv4, pembagian Network/Host ID, fungsi NAT pada Router, dan resolusi nama domain DNS.", "Sulit (Analisis)"),
+            "demo-imgopt-04": ("Mahasiswa", "Cloud Computing", "Evaluasi visual untuk mengenali arsitektur jaringan dan alur komunikasi paket melalui pilihan jawaban bergambar.", "Sedang"),
         }
         for qid, title, src, total, quiz_obj, created in samples:
-            grade, subj = meta_map.get(qid, ("Mahasiswa", "Umum"))
+            grade, subj, desc, diff = meta_map.get(qid, ("Mahasiswa", "Umum", "", "Sedang"))
             quiz_obj["jenjang_kelas"] = grade
             quiz_obj["mata_pelajaran"] = subj
+            quiz_obj["deskripsi"] = desc
+            quiz_obj["tingkat_kesulitan"] = diff
             conn.execute(
                 """
                 INSERT INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)

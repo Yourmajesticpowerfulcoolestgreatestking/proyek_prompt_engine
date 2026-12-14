@@ -58,9 +58,8 @@ const SUBJECTS_BY_GRADE = {
     "Sosiologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
-    "Informatika / Pemrograman",
-    "Jaringan Dasar (TKJ)",
-    "Sistem Digital"
+    "PPKn",
+    "Informatika"
   ],
   "SMA/SMK Kelas 11": [
     "Umum",
@@ -75,10 +74,8 @@ const SUBJECTS_BY_GRADE = {
     "Sosiologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
-    "Informatika / Pemrograman",
-    "Jaringan Komputer",
-    "Sistem Digital",
-    "Basis Data"
+    "PPKn",
+    "Informatika"
   ],
   "SMA/SMK Kelas 12": [
     "Umum",
@@ -93,10 +90,8 @@ const SUBJECTS_BY_GRADE = {
     "Sosiologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
-    "Informatika / Pemrograman",
-    "Jaringan Komputer",
-    "Sistem Digital",
-    "Basis Data"
+    "PPKn",
+    "Informatika"
   ],
   "Mahasiswa": [
     "Umum",

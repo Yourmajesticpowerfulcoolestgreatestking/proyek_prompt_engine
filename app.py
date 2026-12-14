@@ -157,6 +157,8 @@ def api_generate():
     quiz_json, quality_report = validate_and_clean_quiz(raw_quiz, extracted)
     quiz_json["jenjang_kelas"] = grade_level
     quiz_json["mata_pelajaran"] = subject
+    diff_labels = {"mudah": "Mudah", "campuran": "Sedang", "hots": "Sulit (Analisis)"}
+    quiz_json["tingkat_kesulitan"] = diff_labels.get(difficulty, "Sedang")
 
     public_images = [
         {
