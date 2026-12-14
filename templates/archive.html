@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -34,7 +34,7 @@
     <section class="home-hero">
       <div>
         <h2>Jelajahi Kuis Interaktif</h2>
-        <p>Pilih kuis di bawah untuk langsung belajar, atau buat kuis baru secara otomatis dari file materi kuliah dan sekolah.</p>
+        <p>Pilih kuis di bawah untuk melihat detail dan mulai belajar, atau buat kuis baru secara otomatis dari file materi kuliah dan sekolah.</p>
       </div>
       <a href="/buat-kuis" class="btn-primary" style="width:auto;text-decoration:none;white-space:nowrap;">+ Buat Kuis dari Materi</a>
     </section>
@@ -55,20 +55,48 @@
     {% if quizzes %}
       <div class="archive-grid" id="archiveGrid">
         {% for q in quizzes %}
+          {% set g_low = q.grade_level|lower %}
+          {% if 'sd' in g_low %}
+            {% set grade_cls = 'tag-grade-sd' %}
+          {% elif 'smp' in g_low %}
+            {% set grade_cls = 'tag-grade-smp' %}
+          {% elif 'sma' in g_low or 'smk' in g_low %}
+            {% set grade_cls = 'tag-grade-sma' %}
+          {% elif 'mahasiswa' in g_low %}
+            {% set grade_cls = 'tag-grade-mhs' %}
+          {% else %}
+            {% set grade_cls = 'tag-grade-umum' %}
+          {% endif %}
+
+          {% set s_low = q.subject|lower %}
+          {% if 'matematika' in s_low or 'statistika' in s_low or 'kalkulus' in s_low %}
+            {% set subj_cls = 'tag-subj-math' %}
+          {% elif 'ipa' in s_low or 'fisika' in s_low or 'kimia' in s_low or 'biologi' in s_low or 'sains' in s_low or 'kedokteran' in s_low %}
+            {% set subj_cls = 'tag-subj-sci' %}
+          {% elif 'jaringan' in s_low or 'cloud' in s_low or 'pemrograman' in s_low or 'basis data' in s_low or 'digital' in s_low or 'ai' in s_low or 'informatika' in s_low or 'siber' in s_low or 'operasi' in s_low or 'perangkat lunak' in s_low %}
+            {% set subj_cls = 'tag-subj-tech' %}
+          {% elif 'ekonomi' in s_low or 'bisnis' in s_low or 'akuntansi' in s_low or 'manajemen' in s_low or 'hukum' in s_low %}
+            {% set subj_cls = 'tag-subj-biz' %}
+          {% else %}
+            {% set subj_cls = 'tag-subj-other' %}
+          {% endif %}
+
           <a href="/quiz/{{ q.id }}" class="archive-card"
-             data-search="{{ (q.title + ' ' + q.source_file + ' ' + q.grade_level + ' ' + q.subject)|lower }}"
+             data-search="{{ (q.title + ' ' + q.grade_level + ' ' + q.subject)|lower }}"
              data-type="{{ q.type_label }}"
              data-grade="{{ q.grade_level }}"
              data-subject="{{ q.subject }}"
              data-images="{{ 'true' if q.has_images else 'false' }}">
-            <div class="archive-top">
-              <span class="card-sub-meta">{{ q.grade_level }} &bull; {{ q.subject }}</span>
-              <span class="quiz-num">{{ q.total_questions }} Soal</span>
+            <div class="card-meta-tags">
+              <span class="meta-tag {{ grade_cls }}">{{ q.grade_level }}</span>
+              <span class="meta-tag {{ subj_cls }}">{{ q.subject }}</span>
             </div>
             <h3>{{ q.title }}</h3>
-            <div class="archive-footer">
-              <span class="archive-link">Lihat Detail →</span>
-              <button type="button" class="btn-ghost delete-quiz-btn" data-id="{{ q.id }}" style="padding:4px 9px;font-size:12px;color:#b91c1c;">Hapus</button>
+            <div class="card-bottom-info">
+              <span class="quiz-num">{{ q.total_questions }} Soal</span>
+              {% if q.has_images %}
+                <span class="img-pill">Bergambar</span>
+              {% endif %}
             </div>
           </a>
         {% endfor %}
@@ -134,7 +162,7 @@
     </div>
   </div>
 
-  <script src="/static/subjects.js?v=5"></script>
+  <script src="/static/subjects.js?v=6"></script>
   <script>
     const searchInput = document.getElementById("searchArchive");
     const openFilterModalBtn = document.getElementById("openFilterModalBtn");
@@ -197,19 +225,6 @@
       filterHasImages.checked = false;
       applyFilters();
       filterModalBackdrop.classList.add("hidden");
-    });
-
-    document.querySelectorAll(".delete-quiz-btn").forEach(btn => {
-      btn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!confirm("Hapus kuis ini dari beranda?")) return;
-        const id = btn.dataset.id;
-        const res = await fetch(`/api/published/${id}`, { method: "DELETE" });
-        if (res.ok) {
-          btn.closest(".archive-card").remove();
-        }
-      });
     });
   </script>
 </body>

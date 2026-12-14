@@ -188,10 +188,12 @@ def public_quiz(quiz_id):
     record = get_published_quiz(quiz_id)
     if not record:
         return "Kuis tidak ditemukan.", 404
+    quiz_payload = dict(record["quiz"])
+    quiz_payload["created_at"] = record["created_at"]
     return render_template(
         "quiz_public.html",
-        quiz=record["quiz"],
-        quiz_json_raw=json.dumps(record["quiz"], ensure_ascii=False),
+        quiz=quiz_payload,
+        quiz_json_raw=json.dumps(quiz_payload, ensure_ascii=False),
     )
 
 

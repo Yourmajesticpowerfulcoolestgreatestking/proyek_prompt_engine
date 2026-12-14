@@ -11,6 +11,7 @@
       --soft: #f8fafc;
       --border: #e2e8f0;
       --text: #0f172a;
+      --text-sec: #475569;
       --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
@@ -28,14 +29,14 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding: 28px 16px 60px;
+      padding: 24px 20px 60px;
     }
-    .container { max-width: 840px; margin: 0 auto; }
+    .container { max-width: 1160px; margin: 0 auto; }
     .top-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 20px;
     }
     .back-link {
       font-size: 13.5px;
@@ -46,57 +47,122 @@
     .mode-tag {
       font-size: 12px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: #e2e8f0;
       color: var(--text);
     }
-    .header-card {
+
+    /* 2-Column Detail Layout: Left Sidebar Info, Right Offset Questions */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+
+    .detail-sidebar {
+      position: sticky;
+      top: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      margin-bottom: 20px;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 900px) {
+      .detail-sidebar { position: static; }
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .tag-grade { background: #fef3c7; color: #92400e; }
+    .tag-subj { background: #e0f2fe; color: #0369a1; }
+
+    .detail-sidebar h1 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .info-list {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .info-item {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      gap: 10px;
     }
-    .header-card h1 { font-size: 20px; font-weight: 700; }
-    .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .info-label { color: var(--muted); }
+    .info-val { font-weight: 600; color: var(--text); text-align: right; word-break: break-word; }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
     .score-pill {
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      text-align: center;
     }
     .btn {
-      padding: 8px 14px;
+      width: 100%;
+      padding: 9px 14px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--surface);
       color: var(--text);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn:hover { background: var(--soft); }
     .btn-primary {
-      padding: 9px 18px;
+      width: 100%;
+      padding: 11px 16px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--primary);
       color: #fff;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Right Column slightly lowered */
+    .questions-column {
+      margin-top: 26px;
+    }
+    @media (max-width: 900px) {
+      .questions-column { margin-top: 0; }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -161,7 +227,7 @@
       border-left: 3px solid var(--primary);
       font-size: 13.5px;
     }
-    .key-btn { margin-top: 12px; }
+    .key-btn { width: auto; margin-top: 12px; padding: 7px 13px; font-size: 12.5px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -172,28 +238,51 @@
       <span class="mode-tag" id="modeTag">Detail Kuis</span>
     </div>
 
-    <div class="header-card">
-      <div>
+    <div class="detail-layout">
+      <!-- Kiri: Detail Deskripsi Kuis -->
+      <aside class="detail-sidebar">
+        <div class="tag-row" id="tagRow"></div>
         <h1 id="titleEl"></h1>
-        <p class="meta" id="metaEl"></p>
-      </div>
-      <div class="controls">
-        <button class="btn-primary" id="startPlayBtn" type="button">Kerjakan Kuis</button>
-        <button class="btn hidden" id="backDetailBtn" type="button">Kembali ke Detail</button>
-        <div class="score-pill hidden" id="scoreEl">Skor: 0%</div>
-        <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
-        <button class="btn hidden" id="resetBtn" type="button">Ulangi</button>
-      </div>
-    </div>
 
-    <div id="quizRoot"></div>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-label">Jumlah Soal</span>
+            <span class="info-val" id="infoTotal">-</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Sumber Materi</span>
+            <span class="info-val" id="infoSource">-</span>
+          </div>
+          <div class="info-item" id="infoDateRow">
+            <span class="info-label">Tanggal Dibuat</span>
+            <span class="info-val" id="infoDate">-</span>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <div class="score-pill hidden" id="scoreEl">Skor: 0%</div>
+          <button class="btn-primary" id="startPlayBtn" type="button">Kerjakan Kuis</button>
+          <button class="btn hidden" id="backDetailBtn" type="button">Kembali ke Detail</button>
+          <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
+          <button class="btn hidden" id="resetBtn" type="button">Ulangi</button>
+        </div>
+      </aside>
+
+      <!-- Kanan: Daftar Soal (sedikit lebih turun) -->
+      <section class="questions-column" id="quizRoot"></section>
+    </div>
   </div>
 
   <script>
     const QUIZ_DATA = {{ quiz_json_raw | safe }};
     const root = document.getElementById("quizRoot");
+    const tagRow = document.getElementById("tagRow");
     const titleEl = document.getElementById("titleEl");
-    const metaEl = document.getElementById("metaEl");
+    const infoTotal = document.getElementById("infoTotal");
+    const infoSource = document.getElementById("infoSource");
+    const infoDateRow = document.getElementById("infoDateRow");
+    const infoDate = document.getElementById("infoDate");
+
     const modeTag = document.getElementById("modeTag");
     const startPlayBtn = document.getElementById("startPlayBtn");
     const backDetailBtn = document.getElementById("backDetailBtn");
@@ -270,10 +359,25 @@
       userAnswers = {};
       allVisible = false;
       toggleAllBtn.textContent = "Tampilkan Semua Kunci";
+
+      tagRow.innerHTML = "";
+      if (QUIZ_DATA.jenjang_kelas) {
+        tagRow.innerHTML += `<span class="tag tag-grade">${QUIZ_DATA.jenjang_kelas}</span>`;
+      }
+      if (QUIZ_DATA.mata_pelajaran) {
+        tagRow.innerHTML += `<span class="tag tag-subj">${QUIZ_DATA.mata_pelajaran}</span>`;
+      }
+
       titleEl.textContent = QUIZ_DATA.judul_materi || "Detail Kuis";
-      const gradeTxt = QUIZ_DATA.jenjang_kelas ? ` • ${QUIZ_DATA.jenjang_kelas}` : "";
-      const subjTxt = QUIZ_DATA.mata_pelajaran ? ` • ${QUIZ_DATA.mata_pelajaran}` : "";
-      metaEl.textContent = `${QUIZ_DATA.daftar_soal.length} Soal${gradeTxt}${subjTxt} • Sumber: ${QUIZ_DATA.sumber_file || "-"}`;
+      infoTotal.textContent = `${QUIZ_DATA.daftar_soal.length} Soal`;
+      infoSource.textContent = QUIZ_DATA.sumber_file || "-";
+      if (QUIZ_DATA.created_at) {
+        infoDateRow.classList.remove("hidden");
+        infoDate.textContent = QUIZ_DATA.created_at;
+      } else {
+        infoDateRow.classList.add("hidden");
+      }
+
       syncModeUI();
       updateScore();
 
