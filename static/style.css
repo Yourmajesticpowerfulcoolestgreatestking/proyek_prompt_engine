@@ -1131,3 +1131,44 @@ input[type="range"] {
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
+
+.filter-selects {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-selects select {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.card-meta-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.meta-grade {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.meta-subject {
+  background: #e0e7ff;
+  color: #3730a3;
+}

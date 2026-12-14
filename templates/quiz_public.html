@@ -211,7 +211,9 @@
       allVisible = false;
       toggleAllBtn.textContent = "Tampilkan Semua Kunci";
       titleEl.textContent = QUIZ_DATA.judul_materi || "Kuis Interaktif";
-      metaEl.textContent = `${QUIZ_DATA.daftar_soal.length} Soal • Sumber: ${QUIZ_DATA.sumber_file || "-"}`;
+      const gradeTxt = QUIZ_DATA.jenjang_kelas ? ` • ${QUIZ_DATA.jenjang_kelas}` : "";
+      const subjTxt = QUIZ_DATA.mata_pelajaran ? ` • ${QUIZ_DATA.mata_pelajaran}` : "";
+      metaEl.textContent = `${QUIZ_DATA.daftar_soal.length} Soal${gradeTxt}${subjTxt} • Sumber: ${QUIZ_DATA.sumber_file || "-"}`;
       updateScore();
 
       root.innerHTML = "";

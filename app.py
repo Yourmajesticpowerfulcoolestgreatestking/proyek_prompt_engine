@@ -77,6 +77,8 @@ def api_generate():
 
     difficulty = request.form.get("difficulty", "campuran").strip().lower()
     question_type = request.form.get("question_type", "pilihan_ganda").strip().lower()
+    grade_level = request.form.get("grade_level", "Mahasiswa").strip() or "Mahasiswa"
+    subject = request.form.get("subject", "Umum").strip() or "Umum"
     image_mode = request.form.get("image_mode", "auto").strip().lower()
     image_focus = request.form.get("image_focus", "campuran").strip().lower()
     image_placement = request.form.get("image_placement", "on_question").strip().lower()
@@ -126,6 +128,8 @@ def api_generate():
                 image_count=image_count,
                 image_focus=image_focus,
                 image_placement=image_placement,
+                grade_level=grade_level,
+                subject=subject,
             )
             used_mode = "gemini"
         elif provider == "openai":
@@ -141,6 +145,8 @@ def api_generate():
                 image_count=image_count,
                 image_focus=image_focus,
                 image_placement=image_placement,
+                grade_level=grade_level,
+                subject=subject,
             )
             used_mode = "openai"
         else:
@@ -149,6 +155,8 @@ def api_generate():
         return jsonify({"error": str(exc)}), 502
 
     quiz_json, quality_report = validate_and_clean_quiz(raw_quiz, extracted)
+    quiz_json["jenjang_kelas"] = grade_level
+    quiz_json["mata_pelajaran"] = subject
 
     public_images = [
         {

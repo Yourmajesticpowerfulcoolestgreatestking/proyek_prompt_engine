@@ -14,6 +14,8 @@ def _build_prompt(
     image_count: int,
     image_focus: str,
     image_placement: str,
+    grade_level: str = "Mahasiswa",
+    subject: str = "Umum",
 ) -> str:
     """Build strict Prompt Engineering instructions for JSON quiz generation."""
     pages_text = []
@@ -93,6 +95,7 @@ def _build_prompt(
 
 TUGAS UTAMA:
 Buatlah tepat {num_questions} soal UNIK (tidak boleh ada pertanyaan atau opsi yang mirip/duplikat) dari materi "{extracted['filename']}".
+Target Peserta: {grade_level} | Mata Pelajaran / Kategori: {subject}. Sesuaikan gaya bahasa dan kedalaman istilah dengan jenjang {grade_level}.
 
 ATURAN KETAT:
 1. DILARANG mengarang fakta di luar isi materi dokumen yang diberikan.
@@ -157,10 +160,13 @@ def generate_with_gemini(
     image_count: int,
     image_focus: str,
     image_placement: str,
+    grade_level: str = "Mahasiswa",
+    subject: str = "Umum",
 ) -> dict:
     prompt_text = _build_prompt(
         extracted, num_questions, difficulty, question_type,
         image_mode, image_count, image_focus, image_placement,
+        grade_level, subject,
     )
     parts = [{"text": prompt_text}]
 
@@ -249,10 +255,13 @@ def generate_with_openai_compatible(
     image_count: int,
     image_focus: str,
     image_placement: str,
+    grade_level: str = "Mahasiswa",
+    subject: str = "Umum",
 ) -> dict:
     prompt_text = _build_prompt(
         extracted, num_questions, difficulty, question_type,
         image_mode, image_count, image_focus, image_placement,
+        grade_level, subject,
     )
     content_items = [{"type": "text", "text": prompt_text}]
 

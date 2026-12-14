@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -42,23 +42,55 @@
     <!-- Search & Filter Bar -->
     <div class="filter-toolbar">
       <div class="search-box">
-        <input type="text" id="searchArchive" placeholder="Cari judul kuis atau nama file materi..." />
+        <input type="text" id="searchArchive" placeholder="Cari judul kuis, pelajaran, atau file materi..." />
       </div>
-      <div class="filter-chips" id="filterChips">
-        <button type="button" class="chip active" data-filter="all">Semua</button>
-        <button type="button" class="chip" data-filter="Pilihan Ganda">Pilihan Ganda</button>
-        <button type="button" class="chip" data-filter="Benar / Salah">Benar / Salah</button>
-        <button type="button" class="chip" data-filter="Campuran">Campuran</button>
-        <button type="button" class="chip" data-filter="has_images">Bergambar</button>
+      <div class="filter-selects">
+        <select id="filterGrade">
+          <option value="all">Semua Jenjang / Kelas</option>
+          <option value="SD">SD</option>
+          <option value="SMP Kelas 7">SMP Kelas 7</option>
+          <option value="SMP Kelas 8">SMP Kelas 8</option>
+          <option value="SMP Kelas 9">SMP Kelas 9</option>
+          <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
+          <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
+          <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
+          <option value="Mahasiswa">Mahasiswa</option>
+          <option value="Umum">Umum</option>
+        </select>
+
+        <select id="filterSubject">
+          <option value="all">Semua Pelajaran</option>
+          <option value="Matematika">Matematika</option>
+          <option value="Sains / IPA">Sains / IPA</option>
+          <option value="Pemrograman">Pemrograman</option>
+          <option value="Jaringan Komputer">Jaringan Komputer</option>
+          <option value="Cloud Computing">Cloud Computing</option>
+          <option value="Sistem Digital">Sistem Digital</option>
+          <option value="Basis Data">Basis Data</option>
+          <option value="AI / Prompt Engineering">AI / Prompt Engineering</option>
+          <option value="Ekonomi / Bisnis">Ekonomi / Bisnis</option>
+          <option value="Bahasa">Bahasa</option>
+          <option value="Umum">Umum</option>
+        </select>
       </div>
+    </div>
+
+    <div class="filter-chips" id="filterChips" style="margin-bottom:20px;">
+      <button type="button" class="chip active" data-filter="all">Semua Tipe</button>
+      <button type="button" class="chip" data-filter="Pilihan Ganda">Pilihan Ganda</button>
+      <button type="button" class="chip" data-filter="Benar / Salah">Benar / Salah</button>
+      <button type="button" class="chip" data-filter="Campuran">Campuran</button>
+      <button type="button" class="chip" data-filter="has_images">Bergambar</button>
     </div>
 
     {% if quizzes %}
       <div class="archive-grid" id="archiveGrid">
         {% for q in quizzes %}
           <a href="/quiz/{{ q.id }}" class="archive-card"
-             data-search="{{ (q.title + ' ' + q.source_file)|lower }}"
+             data-search="{{ (q.title + ' ' + q.source_file + ' ' + q.grade_level + ' ' + q.subject)|lower }}"
              data-type="{{ q.type_label }}"
+             data-grade="{{ q.grade_level }}"
+             data-subject="{{ q.subject }}"
              data-images="{{ 'true' if q.has_images else 'false' }}">
             <div class="archive-top">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -71,6 +103,10 @@
               <span class="quiz-page">{{ q.created_at }}</span>
             </div>
             <h3>{{ q.title }}</h3>
+            <div class="card-meta-tags">
+              <span class="meta-tag meta-grade">{{ q.grade_level }}</span>
+              <span class="meta-tag meta-subject">{{ q.subject }}</span>
+            </div>
             <p class="archive-source">Sumber: {{ q.source_file }}</p>
             <div class="archive-footer">
               <span class="archive-link">Buka Kuis Interaktif →</span>
@@ -90,26 +126,33 @@
 
   <script>
     const searchInput = document.getElementById("searchArchive");
+    const filterGrade = document.getElementById("filterGrade");
+    const filterSubject = document.getElementById("filterSubject");
     const chips = document.querySelectorAll("#filterChips .chip");
     let activeFilter = "all";
 
     function applyFilters() {
       const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      const g = filterGrade ? filterGrade.value : "all";
+      const s = filterSubject ? filterSubject.value : "all";
+
       document.querySelectorAll(".archive-card").forEach(card => {
         const matchSearch = card.dataset.search.includes(q);
+        const matchGrade = (g === "all") || (card.dataset.grade === g);
+        const matchSubject = (s === "all") || (card.dataset.subject === s);
         let matchType = true;
         if (activeFilter === "has_images") {
           matchType = card.dataset.images === "true";
         } else if (activeFilter !== "all") {
           matchType = card.dataset.type === activeFilter;
         }
-        card.style.display = (matchSearch && matchType) ? "" : "none";
+        card.style.display = (matchSearch && matchGrade && matchSubject && matchType) ? "" : "none";
       });
     }
 
-    if (searchInput) {
-      searchInput.addEventListener("input", applyFilters);
-    }
+    if (searchInput) searchInput.addEventListener("input", applyFilters);
+    if (filterGrade) filterGrade.addEventListener("change", applyFilters);
+    if (filterSubject) filterSubject.addEventListener("change", applyFilters);
 
     chips.forEach(chip => {
       chip.addEventListener("click", () => {

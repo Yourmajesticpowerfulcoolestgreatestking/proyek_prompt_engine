@@ -7,6 +7,10 @@ const fileNameLabel = document.getElementById("fileNameLabel");
 const numQuestionsSelect = document.getElementById("numQuestions");
 const difficultySelect = document.getElementById("difficulty");
 const questionTypeSelect = document.getElementById("questionType");
+const gradeLevelSelect = document.getElementById("gradeLevel");
+const subjectSelect = document.getElementById("subjectSelect");
+const customSubjectGroup = document.getElementById("customSubjectGroup");
+const customSubjectInput = document.getElementById("customSubject");
 
 const enableImagesToggle = document.getElementById("enableImagesToggle");
 const imageMasterHint = document.getElementById("imageMasterHint");
@@ -197,6 +201,14 @@ imageFocusSelect.addEventListener("change", syncImageControls);
 imageCountSlider.addEventListener("input", syncImageControls);
 syncImageControls();
 
+subjectSelect.addEventListener("change", () => {
+  if (subjectSelect.value === "Lainnya") {
+    customSubjectGroup.classList.remove("hidden");
+  } else {
+    customSubjectGroup.classList.add("hidden");
+  }
+});
+
 // Drag & Drop File or Folder
 const ALLOWED_EXTS = [".pdf", ".pptx", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
 
@@ -265,11 +277,17 @@ generateBtn.addEventListener("click", async () => {
 
   errorBox.classList.add("hidden");
 
+  const chosenSubject = subjectSelect.value === "Lainnya"
+    ? (customSubjectInput.value.trim() || "Umum")
+    : subjectSelect.value;
+
   const formData = new FormData();
   selectedFiles.forEach((f) => formData.append("files", f));
   formData.append("num_questions", numQuestionsSelect.value);
   formData.append("difficulty", difficultySelect.value);
   formData.append("question_type", questionTypeSelect.value);
+  formData.append("grade_level", gradeLevelSelect.value);
+  formData.append("subject", chosenSubject);
   formData.append("image_mode", enableImagesToggle.checked ? imageModeSelect.value : "text_only");
   formData.append("image_count", imageCountSlider.value);
   formData.append("image_placement", imagePlacementInput.value);
@@ -356,7 +374,9 @@ function renderAll(data) {
   toggleAllKeysBtn.textContent = "Tampilkan Semua Kunci";
 
   quizTitle.textContent = quiz.judul_materi || meta.filename;
-  quizMeta.textContent = `${quiz.daftar_soal.length} Soal • Sumber: ${meta.filename}`;
+  const gradeTxt = quiz.jenjang_kelas || "Umum";
+  const subjTxt = quiz.mata_pelajaran || "Umum";
+  quizMeta.textContent = `${quiz.daftar_soal.length} Soal • ${gradeTxt} • ${subjTxt} • Sumber: ${meta.filename}`;
   publishBanner.classList.add("hidden");
   publishQuizBtn.disabled = false;
   publishQuizBtn.textContent = "Publish untuk Umum";

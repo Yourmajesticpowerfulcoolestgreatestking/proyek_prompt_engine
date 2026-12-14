@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -93,6 +93,46 @@
             <option value="esai">Esai Singkat</option>
             <option value="campuran">Campuran</option>
           </select>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="gradeLevel">Jenjang / Kelas</label>
+            <select id="gradeLevel">
+              <option value="Umum">Umum</option>
+              <option value="SD">SD</option>
+              <option value="SMP Kelas 7">SMP Kelas 7</option>
+              <option value="SMP Kelas 8">SMP Kelas 8</option>
+              <option value="SMP Kelas 9">SMP Kelas 9</option>
+              <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
+              <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
+              <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
+              <option value="Mahasiswa" selected>Mahasiswa</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="subjectSelect">Mata Pelajaran</label>
+            <select id="subjectSelect">
+              <option value="Umum">Umum</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Sains / IPA">Sains / IPA</option>
+              <option value="Pemrograman">Pemrograman</option>
+              <option value="Jaringan Komputer" selected>Jaringan Komputer</option>
+              <option value="Cloud Computing">Cloud Computing</option>
+              <option value="Sistem Digital">Sistem Digital</option>
+              <option value="Basis Data">Basis Data</option>
+              <option value="AI / Prompt Engineering">AI / Prompt Engineering</option>
+              <option value="Ekonomi / Bisnis">Ekonomi / Bisnis</option>
+              <option value="Bahasa">Bahasa</option>
+              <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field hidden" id="customSubjectGroup" style="margin-top: 10px;">
+          <label for="customSubject">Nama Pelajaran / Kategori</label>
+          <input type="text" id="customSubject" placeholder="Misal: Fisika Kuantum, Sejarah, dll." />
         </div>
       </div>
 
@@ -249,6 +289,6 @@
     </div>
   </aside>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>

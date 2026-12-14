@@ -16,11 +16,19 @@ def init_db():
                 title TEXT NOT NULL,
                 source_file TEXT NOT NULL,
                 total_questions INTEGER NOT NULL,
+                grade_level TEXT NOT NULL DEFAULT 'Mahasiswa',
+                subject TEXT NOT NULL DEFAULT 'Umum',
                 quiz_json TEXT NOT NULL,
                 created_at TEXT NOT NULL
             )
             """
         )
+        # Safe migration for existing DBs
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(published_quizzes)").fetchall()}
+        if "grade_level" not in cols:
+            conn.execute("ALTER TABLE published_quizzes ADD COLUMN grade_level TEXT NOT NULL DEFAULT 'Mahasiswa'")
+        if "subject" not in cols:
+            conn.execute("ALTER TABLE published_quizzes ADD COLUMN subject TEXT NOT NULL DEFAULT 'Umum'")
         conn.commit()
     seed_sample_quizzes()
 
@@ -246,13 +254,22 @@ def seed_sample_quizzes():
             ),
         ]
 
+        meta_map = {
+            "demo-net-01": ("Mahasiswa", "Jaringan Komputer"),
+            "demo-tcp-02": ("Mahasiswa", "Jaringan Komputer"),
+            "demo-mix-03": ("SMA/SMK Kelas 11", "Jaringan Komputer"),
+            "demo-imgopt-04": ("Mahasiswa", "Cloud Computing"),
+        }
         for qid, title, src, total, quiz_obj, created in samples:
+            grade, subj = meta_map.get(qid, ("Mahasiswa", "Umum"))
+            quiz_obj["jenjang_kelas"] = grade
+            quiz_obj["mata_pelajaran"] = subj
             conn.execute(
                 """
-                INSERT INTO published_quizzes (id, title, source_file, total_questions, quiz_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (qid, title, src, total, json.dumps(quiz_obj, ensure_ascii=False), created),
+                (qid, title, src, total, grade, subj, json.dumps(quiz_obj, ensure_ascii=False), created),
             )
         conn.commit()
 
@@ -263,15 +280,17 @@ def save_published_quiz(quiz: dict) -> str:
     title = quiz.get("judul_materi", "Kuis Tanpa Judul")
     source_file = quiz.get("sumber_file", "-")
     total_questions = len(quiz.get("daftar_soal", []))
+    grade_level = quiz.get("jenjang_kelas") or "Umum"
+    subject = quiz.get("mata_pelajaran") or "Umum"
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO published_quizzes (id, title, source_file, total_questions, quiz_json, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (quiz_id, title, source_file, total_questions, json.dumps(quiz, ensure_ascii=False), created_at),
+            (quiz_id, title, source_file, total_questions, grade_level, subject, json.dumps(quiz, ensure_ascii=False), created_at),
         )
         conn.commit()
     return quiz_id
@@ -302,7 +321,7 @@ def list_published_quizzes(limit: int = 50):
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
-            SELECT id, title, source_file, total_questions, quiz_json, created_at
+            SELECT id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at
             FROM published_quizzes
             ORDER BY created_at DESC, rowid DESC
             LIMIT ?
@@ -334,6 +353,8 @@ def list_published_quizzes(limit: int = 50):
                 "title": r["title"],
                 "source_file": r["source_file"],
                 "total_questions": r["total_questions"],
+                "grade_level": r["grade_level"] or quiz_data.get("jenjang_kelas", "Mahasiswa"),
+                "subject": r["subject"] or quiz_data.get("mata_pelajaran", "Umum"),
                 "created_at": r["created_at"],
                 "type_label": type_label,
                 "has_images": has_images,
