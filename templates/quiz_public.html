@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ quiz.judul_materi }} — Kuis Interaktif</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 60px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .header-card h1 { font-size: 20px; font-weight: 700; }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--soft); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .q-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .q-page { font-size: 12px; color: var(--muted); }
+    .q-text { font-size: 15.5px; font-weight: 600; margin-bottom: 14px; }
+    .q-img {
+      margin-bottom: 14px;
+      padding: 10px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+    .q-img img { max-width: 100%; max-height: 320px; border-radius: 6px; }
+    .options { display: grid; gap: 9px; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-btn:hover { background: var(--soft); }
+    .opt-img-btn { flex-direction: column; align-items: stretch; }
+    .opt-img-btn img { width: 100%; max-height: 150px; object-fit: contain; background: var(--soft); border-radius: 6px; }
+    .opt-btn.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success); font-weight: 600; }
+    .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .key-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--soft);
+      border-left: 3px solid var(--primary);
+      font-size: 13.5px;
+    }
+    .key-btn { margin-top: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div>
+        <h1 id="titleEl"></h1>
+        <p class="meta" id="metaEl"></p>
+      </div>
+      <div class="controls">
+        <div class="score-pill" id="scoreEl">Skor: 0%</div>
+        <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
+        <button class="btn" id="resetBtn" type="button">Ulangi</button>
+      </div>
+    </div>
+
+    <div id="quizRoot"></div>
+  </div>
+
+  <script>
+    const QUIZ_DATA = {{ quiz_json_raw | safe }};
+    const root = document.getElementById("quizRoot");
+    const titleEl = document.getElementById("titleEl");
+    const metaEl = document.getElementById("metaEl");
+    const scoreEl = document.getElementById("scoreEl");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let userAnswers = {};
+    let allVisible = false;
+
+    function updateScore() {
+      const gradable = QUIZ_DATA.daftar_soal.filter(s => s.tipe !== "esai");
+      if (gradable.length === 0) {
+        scoreEl.classList.add("hidden");
+        return;
+      }
+      let correct = 0;
+      gradable.forEach(s => {
+        if (userAnswers[s.no] === s.kunci_jawaban) correct++;
+      });
+      scoreEl.textContent = `Skor: ${Math.round((correct / gradable.length) * 100)}%`;
+    }
+
+    function revealKey(card, soal, show) {
+      const keyBox = card.querySelector(".key-box");
+      const btnToggle = card.querySelector(".key-btn");
+      const opts = card.querySelectorAll(".opt-btn");
+      if (show) {
+        opts.forEach(b => {
+          const icon = b.querySelector(".status-icon");
+          b.classList.remove("correct", "wrong");
+          if (b.dataset.key === soal.kunci_jawaban) {
+            b.classList.add("correct");
+            if (icon) icon.textContent = "✓";
+          } else {
+            b.classList.add("wrong");
+            if (icon) icon.textContent = "✕";
+          }
+        });
+        keyBox.classList.remove("hidden");
+        if (btnToggle) btnToggle.textContent = "Sembunyikan Kunci";
+      } else {
+        opts.forEach(b => {
+          const icon = b.querySelector(".status-icon");
+          b.classList.remove("correct", "wrong");
+          if (icon) icon.textContent = "";
+        });
+        keyBox.classList.add("hidden");
+        if (btnToggle) btnToggle.textContent = "Lihat Kunci Jawaban";
+      }
+    }
+
+    function render() {
+      userAnswers = {};
+      allVisible = false;
+      toggleAllBtn.textContent = "Tampilkan Semua Kunci";
+      titleEl.textContent = QUIZ_DATA.judul_materi || "Kuis Interaktif";
+      metaEl.textContent = `${QUIZ_DATA.daftar_soal.length} Soal • Sumber: ${QUIZ_DATA.sumber_file || "-"}`;
+      updateScore();
+
+      root.innerHTML = "";
+      QUIZ_DATA.daftar_soal.forEach(soal => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.no = soal.no;
+
+        const imgHtml = soal.image_url
+          ? `<div class="q-img"><img src="${soal.image_url}" alt="Gambar Soal ${soal.no}" /></div>`
+          : "";
+
+        let optsHtml = "";
+        if (soal.tipe !== "esai" && soal.opsi) {
+          const entries = Object.entries(soal.opsi);
+          const isImgOpts = entries.some(([, v]) => typeof v === "object" && v !== null && v.image_url);
+          const cls = isImgOpts ? "options-grid" : "options";
+          optsHtml = `<div class="${cls}">` + entries.map(([k, v]) => {
+            if (typeof v === "object" && v !== null) {
+              return `<button class="opt-btn opt-img-btn" data-key="${k}">
+                <div style="display:flex;justify-content:space-between;width:100%;">
+                  <span><strong>${k}.</strong> ${v.teks || ""}</span>
+                  <span class="status-icon"></span>
+                </div>
+                ${v.image_url ? `<img src="${v.image_url}" alt="Opsi ${k}" />` : ""}
+              </button>`;
+            }
+            return `<button class="opt-btn" data-key="${k}">
+              <span><strong>${k}.</strong> ${v}</span>
+              <span class="status-icon"></span>
+            </button>`;
+          }).join("") + `</div>`;
+        }
+
+        const tipeLabel = soal.tipe === "benar_salah" ? "Benar / Salah" : soal.tipe === "esai" ? "Esai" : "Pilihan Ganda";
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="q-badge">Soal ${soal.no} • ${tipeLabel}</span>
+            <span class="q-page">Halaman ${soal.sumber_halaman || "-"}</span>
+          </div>
+          <div class="q-text">${soal.pertanyaan}</div>
+          ${imgHtml}
+          ${optsHtml}
+          <button type="button" class="btn key-btn">Lihat Kunci Jawaban</button>
+          <div class="key-box hidden">
+            <strong>Kunci Jawaban:</strong> ${soal.kunci_jawaban}
+          </div>
+        `;
+
+        card.querySelector(".key-btn").addEventListener("click", () => {
+          const isHidden = card.querySelector(".key-box").classList.contains("hidden");
+          revealKey(card, soal, isHidden);
+        });
+
+        card.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            userAnswers[soal.no] = btn.dataset.key;
+            updateScore();
+            revealKey(card, soal, true);
+          });
+        });
+
+        root.appendChild(card);
+      });
+    }
+
+    toggleAllBtn.addEventListener("click", () => {
+      allVisible = !allVisible;
+      toggleAllBtn.textContent = allVisible ? "Sembunyikan Semua Kunci" : "Tampilkan Semua Kunci";
+      QUIZ_DATA.daftar_soal.forEach(s => {
+        const c = root.querySelector(`.card[data-no="${s.no}"]`);
+        if (c) revealKey(c, s, allVisible);
+      });
+    });
+
+    resetBtn.addEventListener("click", render);
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+eduquiz.db
+static/extracted_images/*
+!static/extracted_images/.gitkeep

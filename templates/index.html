@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduQuiz — Buat Kuis dari Materi Belajarmu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M9 10h6"/>
+            <path d="M9 14h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>EduQuiz</h1>
+          <p>Ubah materi pelajaran menjadi kuis latihan interaktif</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/kuis-publik" class="btn-secondary" style="text-decoration:none;">Kuis Publik</a>
+        <button class="menu-trigger" id="menuToggleBtn" aria-label="Buka menu lainnya" title="Menu Lainnya">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <!-- Sidebar Kiri: Unggah & Pengaturan -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="section-title">1. File atau Folder Materi</div>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" multiple hidden />
+          <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="drop-title" id="fileNameLabel">Pilih atau seret file ke sini</p>
+          <span class="drop-sub">PDF, PPTX, DOCX, Gambar, atau ZIP</span>
+        </div>
+        <button type="button" class="btn-ghost" id="pickFolderBtn" style="width:100%;margin-top:8px;">
+          Atau Pilih 1 Folder Materi sekaligus
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">2. Pengaturan Kuis</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="numQuestions">Jumlah Soal</label>
+            <select id="numQuestions">
+              <option value="3">3 Soal</option>
+              <option value="5" selected>5 Soal</option>
+              <option value="10">10 Soal</option>
+              <option value="15">15 Soal</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="difficulty">Tingkat Kesulitan</label>
+            <select id="difficulty">
+              <option value="mudah">Mudah</option>
+              <option value="campuran" selected>Sedang</option>
+              <option value="hots">Sulit (Analisis)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label for="questionType">Tipe Soal</label>
+          <select id="questionType">
+            <option value="pilihan_ganda" selected>Pilihan Ganda</option>
+            <option value="benar_salah">Benar / Salah</option>
+            <option value="esai">Esai Singkat</option>
+            <option value="campuran">Campuran</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header-row">
+          <div class="section-title" style="margin-bottom:0;">3. Pengaturan Soal Gambar</div>
+          <label class="switch">
+            <input type="checkbox" id="enableImagesToggle" checked />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+        <p class="field-hint" id="imageMasterHint" style="margin-top:6px;margin-bottom:12px;">
+          Aktif: Soal akan mengambil gambar dari materi jika tersedia.
+        </p>
+
+        <div id="imageSettingsBody">
+          <!-- A. Jumlah Soal Bergambar -->
+          <div class="field">
+            <div class="label-row">
+              <label for="imageMode">Jumlah Soal Bergambar</label>
+              <span class="count-pill" id="imageCompositionBadge">Otomatis</span>
+            </div>
+            <select id="imageMode">
+              <option value="auto" selected>Otomatis (Sistem yang pilihkan)</option>
+              <option value="custom">Atur Sendiri Jumlahnya</option>
+              <option value="only_images">Semua Soal Pakai Gambar</option>
+            </select>
+          </div>
+
+          <div class="field hidden" id="customImageCountGroup">
+            <input type="range" id="imageCount" min="1" max="5" value="2" />
+            <div class="range-caption" id="imageRangeCaption">2 soal gambar + 3 soal teks</div>
+          </div>
+
+          <!-- B. Posisi Gambar -->
+          <div class="field" id="imagePlacementGroup">
+            <label>Letak Gambar</label>
+            <div class="segmented-group" id="placementButtons">
+              <button type="button" class="seg-btn active" data-val="on_question">Di Soal</button>
+              <button type="button" class="seg-btn" data-val="on_options">Di Opsi A–D</button>
+              <button type="button" class="seg-btn" data-val="mixed">Campur</button>
+            </div>
+            <input type="hidden" id="imagePlacement" value="on_question" />
+            <p class="field-hint" id="imagePlacementHint">Pertanyaan menampilkan 1 gambar, pilihan A–D berupa teks.</p>
+          </div>
+
+          <!-- C. Fokus Pertanyaan -->
+          <div class="field" id="imageFocusGroup">
+            <label for="imageFocus">Yang Ditanyakan dari Gambar</label>
+            <select id="imageFocus">
+              <option value="campuran" selected>Bebas (Semua Jenis)</option>
+              <option value="identifikasi">Nama &amp; Bagian Gambar</option>
+              <option value="analisis">Alur &amp; Cara Kerja</option>
+            </select>
+            <p class="field-hint" id="imageFocusHint">Contoh: Menanyakan nama komponen maupun cara kerja diagram.</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="generateBtn">Buat Kuis Sekarang</button>
+      <div class="error-box hidden" id="errorBox"></div>
+    </aside>
+
+    <!-- Area Utama: Preview Kuis -->
+    <section class="main-stage">
+      <!-- Empty State Simpel -->
+      <div class="empty-card" id="emptyState">
+        <div class="empty-illustration">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h2>Siap membuat kuis dari materimu</h2>
+        <p>Unggah file materi di sebelah kiri, atur jumlah soal sesuai kebutuhan, lalu klik <strong>Buat Kuis Sekarang</strong>.</p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="empty-card hidden" id="loadingState">
+        <div class="spinner"></div>
+        <h2>Sedang menyiapkan kuis...</h2>
+        <p>Mohon tunggu sebentar, sistem sedang membaca materi dan menyusun pertanyaan untukmu.</p>
+      </div>
+
+      <!-- Quiz Container -->
+      <div class="hidden" id="quizContainer">
+        <div class="quiz-header-card">
+          <div>
+            <h2 id="quizTitle">Judul Kuis</h2>
+            <p class="quiz-meta" id="quizMeta"></p>
+          </div>
+          <div class="quiz-stats">
+            <button class="btn-publish" id="publishQuizBtn" type="button">Publish untuk Umum</button>
+            <div class="export-dropdown">
+              <button class="btn-secondary" id="exportToggleBtn" type="button">Unduh Soal ▾</button>
+              <div class="export-menu hidden" id="exportMenu">
+                <button type="button" data-fmt="html">HTML Interaktif (.html)</button>
+                <button type="button" data-fmt="docx">Dokumen Word (.docx)</button>
+                <button type="button" data-fmt="pdf">Dokumen PDF (.pdf)</button>
+                <button type="button" data-fmt="csv">Excel / Kahoot (.csv)</button>
+              </div>
+            </div>
+            <div class="score-badge" id="scoreBadge">Skor: 0%</div>
+            <button class="btn-ghost" id="toggleAllKeysBtn" type="button">Tampilkan Semua Kunci</button>
+          </div>
+        </div>
+
+        <div class="publish-banner hidden" id="publishBanner">
+          <div>
+            <strong>Kuis sudah dipublikasikan!</strong>
+            <div class="publish-url" id="publishUrlText"></div>
+          </div>
+          <div class="publish-actions">
+            <button type="button" class="btn-secondary" id="copyPublishUrlBtn">Salin Link</button>
+            <a href="#" target="_blank" class="btn-secondary" id="openPublishUrlBtn" style="text-decoration:none;">Buka Link</a>
+          </div>
+        </div>
+
+        <div id="quizList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlay & Slide-over Drawer (Menu Garis Tiga) -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="sideDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Menu Lainnya</h3>
+      <button class="icon-close" id="closeDrawerBtn" aria-label="Tutup menu">&times;</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-panel="drawerJsonPanel">Output JSON</button>
+      <button class="drawer-tab" data-panel="drawerImagesPanel">Gambar (<span id="imgCount">0</span>)</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Panel 1: JSON -->
+      <div class="drawer-panel active" id="drawerJsonPanel">
+        <div class="drawer-actions">
+          <button class="btn-secondary" id="copyJsonBtn">Salin JSON</button>
+          <button class="btn-secondary" id="downloadJsonBtn">Unduh .json</button>
+        </div>
+        <pre class="json-viewer"><code id="jsonOutput">// Belum ada data kuis. Buat kuis terlebih dahulu untuk melihat format JSON.</code></pre>
+      </div>
+
+      <!-- Panel 2: Gambar Terekstrak -->
+      <div class="drawer-panel hidden" id="drawerImagesPanel">
+        <div class="images-grid" id="imagesGrid">
+          <p class="muted-note">Belum ada gambar yang diekstrak dari materi.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
