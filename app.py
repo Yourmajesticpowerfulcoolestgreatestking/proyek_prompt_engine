@@ -1,7 +1,8 @@
 import json
 import io
 import os
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, jsonify, redirect, render_template, request, send_file
+from werkzeug.middleware.proxy_fix import ProxyFix
 from extractor import extract_batch
 from validator import validate_and_clean_quiz
 from exporter import export_to_docx, export_to_pdf, export_to_csv, embed_local_images_base64
@@ -13,6 +14,7 @@ from llm_client import (
 )
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024  # Max 30 MB upload
 
 EXTRACTED_IMAGES_DIR = os.path.join(app.root_path, "static", "extracted_images")
@@ -38,8 +40,19 @@ def _load_env_key():
 
 
 @app.route("/")
-def index():
+def home():
+    quizzes = list_published_quizzes()
+    return render_template("archive.html", quizzes=quizzes)
+
+
+@app.route("/buat-kuis")
+def create_quiz_page():
     return render_template("index.html")
+
+
+@app.route("/kuis-publik")
+def public_archive():
+    return redirect("/")
 
 
 @app.route("/api/generate", methods=["POST"])
@@ -160,12 +173,6 @@ def api_generate():
         },
         "quiz": quiz_json,
     })
-
-
-@app.route("/kuis-publik")
-def public_archive():
-    quizzes = list_published_quizzes()
-    return render_template("archive.html", quizzes=quizzes)
 
 
 @app.route("/quiz/<quiz_id>")

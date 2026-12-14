@@ -201,12 +201,22 @@ syncImageControls();
 const ALLOWED_EXTS = [".pdf", ".pptx", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
 
 function isSupportedFile(file) {
-  const name = (file.name || "").toLowerCase();
+  const name = (file.name || "").trim().toLowerCase();
   return ALLOWED_EXTS.some((ext) => name.endsWith(ext));
 }
 
-dropzone.addEventListener("click", () => fileInput.click());
-pickFolderBtn.addEventListener("click", () => folderInput.click());
+// Prevent browser from opening dropped file if dropped slightly outside dropzone
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+
+dropzone.addEventListener("click", () => {
+  fileInput.value = "";
+  fileInput.click();
+});
+pickFolderBtn.addEventListener("click", () => {
+  folderInput.value = "";
+  folderInput.click();
+});
 
 dropzone.addEventListener("dragover", (e) => {
   e.preventDefault();
