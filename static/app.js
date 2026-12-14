@@ -201,6 +201,22 @@ imageFocusSelect.addEventListener("change", syncImageControls);
 imageCountSlider.addEventListener("input", syncImageControls);
 syncImageControls();
 
+function syncSubjectsByGrade() {
+  const grade = gradeLevelSelect.value;
+  populateSubjectSelect(subjectSelect, grade, {
+    includeCustomOption: true,
+    defaultValue: grade === "Mahasiswa" ? "Jaringan Komputer" : "Umum",
+  });
+  if (subjectSelect.value === "Lainnya") {
+    customSubjectGroup.classList.remove("hidden");
+  } else {
+    customSubjectGroup.classList.add("hidden");
+  }
+}
+
+gradeLevelSelect.addEventListener("change", syncSubjectsByGrade);
+syncSubjectsByGrade();
+
 subjectSelect.addEventListener("change", () => {
   if (subjectSelect.value === "Lainnya") {
     customSubjectGroup.classList.remove("hidden");

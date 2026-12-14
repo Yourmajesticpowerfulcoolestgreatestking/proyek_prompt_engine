@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=4" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -34,53 +34,22 @@
     <section class="home-hero">
       <div>
         <h2>Jelajahi Kuis Interaktif</h2>
-        <p>Pilih kuis di bawah untuk langsung belajar, atau buat kuis baru secara otomatis dari file PDF, PowerPoint, dan Word.</p>
+        <p>Pilih kuis di bawah untuk langsung belajar, atau buat kuis baru secara otomatis dari file materi kuliah dan sekolah.</p>
       </div>
       <a href="/buat-kuis" class="btn-primary" style="width:auto;text-decoration:none;white-space:nowrap;">+ Buat Kuis dari Materi</a>
     </section>
 
-    <!-- Search & Filter Bar -->
-    <div class="filter-toolbar">
-      <div class="search-box">
-        <input type="text" id="searchArchive" placeholder="Cari judul kuis, pelajaran, atau file materi..." />
+    <!-- Search + Single Filter Pop-up Trigger -->
+    <div class="search-filter-row">
+      <div class="search-box" style="max-width:none;flex:1;">
+        <input type="text" id="searchArchive" placeholder="Cari judul kuis, mata pelajaran, atau kelas..." />
       </div>
-      <div class="filter-selects">
-        <select id="filterGrade">
-          <option value="all">Semua Jenjang / Kelas</option>
-          <option value="SD">SD</option>
-          <option value="SMP Kelas 7">SMP Kelas 7</option>
-          <option value="SMP Kelas 8">SMP Kelas 8</option>
-          <option value="SMP Kelas 9">SMP Kelas 9</option>
-          <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
-          <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
-          <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
-          <option value="Mahasiswa">Mahasiswa</option>
-          <option value="Umum">Umum</option>
-        </select>
-
-        <select id="filterSubject">
-          <option value="all">Semua Pelajaran</option>
-          <option value="Matematika">Matematika</option>
-          <option value="Sains / IPA">Sains / IPA</option>
-          <option value="Pemrograman">Pemrograman</option>
-          <option value="Jaringan Komputer">Jaringan Komputer</option>
-          <option value="Cloud Computing">Cloud Computing</option>
-          <option value="Sistem Digital">Sistem Digital</option>
-          <option value="Basis Data">Basis Data</option>
-          <option value="AI / Prompt Engineering">AI / Prompt Engineering</option>
-          <option value="Ekonomi / Bisnis">Ekonomi / Bisnis</option>
-          <option value="Bahasa">Bahasa</option>
-          <option value="Umum">Umum</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="filter-chips" id="filterChips" style="margin-bottom:20px;">
-      <button type="button" class="chip active" data-filter="all">Semua Tipe</button>
-      <button type="button" class="chip" data-filter="Pilihan Ganda">Pilihan Ganda</button>
-      <button type="button" class="chip" data-filter="Benar / Salah">Benar / Salah</button>
-      <button type="button" class="chip" data-filter="Campuran">Campuran</button>
-      <button type="button" class="chip" data-filter="has_images">Bergambar</button>
+      <button type="button" class="btn-filter-trigger" id="openFilterModalBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        <span id="filterBtnLabel">Filter</span>
+      </button>
     </div>
 
     {% if quizzes %}
@@ -93,23 +62,12 @@
              data-subject="{{ q.subject }}"
              data-images="{{ 'true' if q.has_images else 'false' }}">
             <div class="archive-top">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="quiz-num">{{ q.total_questions }} Soal</span>
-                <span class="type-pill">{{ q.type_label }}</span>
-                {% if q.has_images %}
-                  <span class="img-pill">Bergambar</span>
-                {% endif %}
-              </div>
-              <span class="quiz-page">{{ q.created_at }}</span>
+              <span class="card-sub-meta">{{ q.grade_level }} &bull; {{ q.subject }}</span>
+              <span class="quiz-num">{{ q.total_questions }} Soal</span>
             </div>
             <h3>{{ q.title }}</h3>
-            <div class="card-meta-tags">
-              <span class="meta-tag meta-grade">{{ q.grade_level }}</span>
-              <span class="meta-tag meta-subject">{{ q.subject }}</span>
-            </div>
-            <p class="archive-source">Sumber: {{ q.source_file }}</p>
             <div class="archive-footer">
-              <span class="archive-link">Buka Kuis Interaktif →</span>
+              <span class="archive-link">Kerjakan Kuis →</span>
               <button type="button" class="btn-ghost delete-quiz-btn" data-id="{{ q.id }}" style="padding:4px 9px;font-size:12px;color:#b91c1c;">Hapus</button>
             </div>
           </a>
@@ -124,43 +82,121 @@
     {% endif %}
   </main>
 
+  <!-- Pop-up Setting Filter -->
+  <div class="modal-backdrop hidden" id="filterModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Pengaturan Filter Kuis</h3>
+        <button type="button" class="icon-close" id="closeFilterModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="filterGrade">Jenjang / Kelas</label>
+          <select id="filterGrade">
+            <option value="all" selected>Semua Jenjang / Kelas</option>
+            <option value="SD">SD</option>
+            <option value="SMP Kelas 7">SMP Kelas 7</option>
+            <option value="SMP Kelas 8">SMP Kelas 8</option>
+            <option value="SMP Kelas 9">SMP Kelas 9</option>
+            <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
+            <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
+            <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
+            <option value="Mahasiswa">Mahasiswa</option>
+            <option value="Umum">Umum</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterSubject">Mata Pelajaran</label>
+          <select id="filterSubject"></select>
+        </div>
+
+        <div class="field">
+          <label for="filterType">Tipe Soal</label>
+          <select id="filterType">
+            <option value="all" selected>Semua Tipe</option>
+            <option value="Pilihan Ganda">Pilihan Ganda</option>
+            <option value="Benar / Salah">Benar / Salah</option>
+            <option value="Esai">Esai</option>
+            <option value="Campuran">Campuran</option>
+          </select>
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="filterHasImages" />
+          <span>Hanya tampilkan kuis yang memiliki gambar</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="resetFilterBtn">Reset</button>
+        <button type="button" class="btn-publish" id="applyFilterBtn" style="padding:9px 18px;">Terapkan Filter</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/subjects.js?v=5"></script>
   <script>
     const searchInput = document.getElementById("searchArchive");
+    const openFilterModalBtn = document.getElementById("openFilterModalBtn");
+    const closeFilterModalBtn = document.getElementById("closeFilterModalBtn");
+    const filterModalBackdrop = document.getElementById("filterModalBackdrop");
+    const filterBtnLabel = document.getElementById("filterBtnLabel");
+
     const filterGrade = document.getElementById("filterGrade");
     const filterSubject = document.getElementById("filterSubject");
-    const chips = document.querySelectorAll("#filterChips .chip");
-    let activeFilter = "all";
+    const filterType = document.getElementById("filterType");
+    const filterHasImages = document.getElementById("filterHasImages");
+    const applyFilterBtn = document.getElementById("applyFilterBtn");
+    const resetFilterBtn = document.getElementById("resetFilterBtn");
+
+    function syncFilterSubjects() {
+      populateSubjectSelect(filterSubject, filterGrade.value, { includeAllOption: true, defaultValue: "all" });
+    }
+    filterGrade.addEventListener("change", syncFilterSubjects);
+    syncFilterSubjects();
+
+    openFilterModalBtn.addEventListener("click", () => filterModalBackdrop.classList.remove("hidden"));
+    closeFilterModalBtn.addEventListener("click", () => filterModalBackdrop.classList.add("hidden"));
+    filterModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === filterModalBackdrop) filterModalBackdrop.classList.add("hidden");
+    });
 
     function applyFilters() {
       const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-      const g = filterGrade ? filterGrade.value : "all";
-      const s = filterSubject ? filterSubject.value : "all";
+      const g = filterGrade.value;
+      const s = filterSubject.value;
+      const t = filterType.value;
+      const imgOnly = filterHasImages.checked;
+
+      let activeCount = 0;
+      if (g !== "all") activeCount++;
+      if (s !== "all") activeCount++;
+      if (t !== "all") activeCount++;
+      if (imgOnly) activeCount++;
+      filterBtnLabel.textContent = activeCount > 0 ? `Filter (${activeCount})` : "Filter";
 
       document.querySelectorAll(".archive-card").forEach(card => {
         const matchSearch = card.dataset.search.includes(q);
         const matchGrade = (g === "all") || (card.dataset.grade === g);
         const matchSubject = (s === "all") || (card.dataset.subject === s);
-        let matchType = true;
-        if (activeFilter === "has_images") {
-          matchType = card.dataset.images === "true";
-        } else if (activeFilter !== "all") {
-          matchType = card.dataset.type === activeFilter;
-        }
-        card.style.display = (matchSearch && matchGrade && matchSubject && matchType) ? "" : "none";
+        const matchType = (t === "all") || (card.dataset.type === t);
+        const matchImg = (!imgOnly) || (card.dataset.images === "true");
+        card.style.display = (matchSearch && matchGrade && matchSubject && matchType && matchImg) ? "" : "none";
       });
     }
 
     if (searchInput) searchInput.addEventListener("input", applyFilters);
-    if (filterGrade) filterGrade.addEventListener("change", applyFilters);
-    if (filterSubject) filterSubject.addEventListener("change", applyFilters);
-
-    chips.forEach(chip => {
-      chip.addEventListener("click", () => {
-        chips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeFilter = chip.dataset.filter;
-        applyFilters();
-      });
+    applyFilterBtn.addEventListener("click", () => {
+      applyFilters();
+      filterModalBackdrop.classList.add("hidden");
+    });
+    resetFilterBtn.addEventListener("click", () => {
+      filterGrade.value = "all";
+      syncFilterSubjects();
+      filterType.value = "all";
+      filterHasImages.checked = false;
+      applyFilters();
+      filterModalBackdrop.classList.add("hidden");
     });
 
     document.querySelectorAll(".delete-quiz-btn").forEach(btn => {
