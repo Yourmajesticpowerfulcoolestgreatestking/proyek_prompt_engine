@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -33,10 +33,17 @@
     <!-- Hero Banner -->
     <section class="home-hero">
       <div>
+        <div class="hero-pill">Platform Pembuat Kuis Otomatis</div>
         <h2>Jelajahi Kuis Interaktif</h2>
         <p>Pilih kuis di bawah untuk melihat detail dan mulai belajar, atau buat kuis baru secara otomatis dari file materi kuliah dan sekolah.</p>
       </div>
-      <a href="/buat-kuis" class="btn-primary" style="width:auto;text-decoration:none;white-space:nowrap;">+ Buat Kuis dari Materi</a>
+      <div class="hero-right">
+        <div class="hero-stat-box">
+          <strong>{{ quizzes|length }}</strong>
+          <span>Kuis Tersedia</span>
+        </div>
+        <a href="/buat-kuis" class="btn-primary" style="width:auto;text-decoration:none;white-space:nowrap;">+ Buat Kuis dari Materi</a>
+      </div>
     </section>
 
     <!-- Search + Single Filter Pop-up Trigger -->

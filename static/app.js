@@ -4,13 +4,16 @@ const folderInput = document.getElementById("folderInput");
 const pickFolderBtn = document.getElementById("pickFolderBtn");
 const fileNameLabel = document.getElementById("fileNameLabel");
 
-const numQuestionsSelect = document.getElementById("numQuestions");
-const difficultySelect = document.getElementById("difficulty");
-const questionTypeSelect = document.getElementById("questionType");
+const quizTitleInput = document.getElementById("quizTitleInput");
+const quizDescInput = document.getElementById("quizDescInput");
 const gradeLevelSelect = document.getElementById("gradeLevel");
 const subjectSelect = document.getElementById("subjectSelect");
 const customSubjectGroup = document.getElementById("customSubjectGroup");
 const customSubjectInput = document.getElementById("customSubject");
+
+const numQuestionsSelect = document.getElementById("numQuestions");
+const difficultySelect = document.getElementById("difficulty");
+const questionTypeSelect = document.getElementById("questionType");
 
 const enableImagesToggle = document.getElementById("enableImagesToggle");
 const imageMasterHint = document.getElementById("imageMasterHint");
@@ -24,9 +27,6 @@ const imagePlacementGroup = document.getElementById("imagePlacementGroup");
 const imagePlacementInput = document.getElementById("imagePlacement");
 const imagePlacementHint = document.getElementById("imagePlacementHint");
 const placementButtons = document.querySelectorAll("#placementButtons .seg-btn");
-const imageFocusGroup = document.getElementById("imageFocusGroup");
-const imageFocusSelect = document.getElementById("imageFocus");
-const imageFocusHint = document.getElementById("imageFocusHint");
 
 const generateBtn = document.getElementById("generateBtn");
 const errorBox = document.getElementById("errorBox");
@@ -40,24 +40,13 @@ const scoreBadge = document.getElementById("scoreBadge");
 const toggleAllKeysBtn = document.getElementById("toggleAllKeysBtn");
 const quizList = document.getElementById("quizList");
 
-// Export Dropdown & Publish
+// Export Dropdown & Auto-Publish Banner
 const exportToggleBtn = document.getElementById("exportToggleBtn");
 const exportMenu = document.getElementById("exportMenu");
-const publishQuizBtn = document.getElementById("publishQuizBtn");
 const publishBanner = document.getElementById("publishBanner");
 const publishUrlText = document.getElementById("publishUrlText");
 const copyPublishUrlBtn = document.getElementById("copyPublishUrlBtn");
 const openPublishUrlBtn = document.getElementById("openPublishUrlBtn");
-
-// Publish Modal Elements
-const publishModalBackdrop = document.getElementById("publishModalBackdrop");
-const closePublishModalBtn = document.getElementById("closePublishModalBtn");
-const cancelPublishModalBtn = document.getElementById("cancelPublishModalBtn");
-const confirmPublishBtn = document.getElementById("confirmPublishBtn");
-const pubTitleInput = document.getElementById("pubTitleInput");
-const pubDescInput = document.getElementById("pubDescInput");
-const pubGradeDisplay = document.getElementById("pubGradeDisplay");
-const pubSubjectDisplay = document.getElementById("pubSubjectDisplay");
 
 // Drawer Elements
 const menuToggleBtn = document.getElementById("menuToggleBtn");
@@ -136,12 +125,6 @@ exportMenu.querySelectorAll("button").forEach((btn) => {
   });
 });
 
-const focusHints = {
-  campuran: "Contoh: Menanyakan nama komponen maupun cara kerja diagram.",
-  identifikasi: "Contoh: \"Apa nama perangkat pada bagian tengah gambar?\"",
-  analisis: "Contoh: \"Apa yang terjadi setelah tahap SYN pada diagram?\"",
-};
-
 const placementHints = {
   on_question: "Pertanyaan menampilkan 1 gambar, pilihan A–D berupa teks.",
   on_options: "Pertanyaan berupa teks, pilihan A–D menampilkan gambar (butuh ≥ 2 gambar di materi).",
@@ -181,7 +164,7 @@ function syncImageControls() {
     imageCompositionBadge.textContent = "100% Gambar";
   } else {
     customImageCountGroup.classList.add("hidden");
-    imageCompositionBadge.textContent = "Otomatis";
+    imageCompositionBadge.textContent = "Campuran";
   }
 
   if (qType === "pilihan_ganda" || qType === "campuran") {
@@ -190,7 +173,6 @@ function syncImageControls() {
     imagePlacementGroup.classList.add("hidden");
   }
 
-  imageFocusHint.textContent = focusHints[imageFocusSelect.value] || "";
   imagePlacementHint.textContent = placementHints[imagePlacementInput.value] || "";
 }
 
@@ -207,7 +189,6 @@ enableImagesToggle.addEventListener("change", syncImageControls);
 imageModeSelect.addEventListener("change", syncImageControls);
 numQuestionsSelect.addEventListener("change", syncImageControls);
 questionTypeSelect.addEventListener("change", syncImageControls);
-imageFocusSelect.addEventListener("change", syncImageControls);
 imageCountSlider.addEventListener("input", syncImageControls);
 syncImageControls();
 
@@ -236,14 +217,13 @@ subjectSelect.addEventListener("change", () => {
 });
 
 // Drag & Drop File or Folder
-const ALLOWED_EXTS = [".pdf", ".pptx", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
+const ALLOWED_EXTS = [".pdf", ".pptx", ".ppt", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
 
 function isSupportedFile(file) {
   const name = (file.name || "").trim().toLowerCase();
   return ALLOWED_EXTS.some((ext) => name.endsWith(ext));
 }
 
-// Prevent browser from opening dropped file if dropped slightly outside dropzone
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => e.preventDefault());
 
@@ -263,6 +243,7 @@ dropzone.addEventListener("dragover", (e) => {
 dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
 dropzone.addEventListener("drop", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   dropzone.classList.remove("dragover");
   if (e.dataTransfer.files.length > 0) setFiles(Array.from(e.dataTransfer.files));
 });
@@ -276,7 +257,7 @@ folderInput.addEventListener("change", () => {
 function setFiles(files, isFolder = false) {
   const valid = files.filter(isSupportedFile);
   if (valid.length === 0) {
-    showError("Tidak ada file materi yang didukung (PDF, PPTX, DOCX, Gambar, atau ZIP).");
+    showError("Format file belum didukung. Gunakan PDF, PPTX, DOCX, Gambar, atau ZIP.");
     return;
   }
   selectedFiles = valid;
@@ -294,7 +275,7 @@ function showError(msg) {
   errorBox.classList.remove("hidden");
 }
 
-// Generate Quiz
+// Generate Quiz (Auto-publishes to Home Page!)
 generateBtn.addEventListener("click", async () => {
   if (!selectedFiles || selectedFiles.length === 0) {
     showError("Silakan pilih file atau folder materi terlebih dahulu.");
@@ -309,6 +290,8 @@ generateBtn.addEventListener("click", async () => {
 
   const formData = new FormData();
   selectedFiles.forEach((f) => formData.append("files", f));
+  formData.append("quiz_title", quizTitleInput.value.trim());
+  formData.append("quiz_description", quizDescInput.value.trim());
   formData.append("num_questions", numQuestionsSelect.value);
   formData.append("difficulty", difficultySelect.value);
   formData.append("question_type", questionTypeSelect.value);
@@ -317,7 +300,7 @@ generateBtn.addEventListener("click", async () => {
   formData.append("image_mode", enableImagesToggle.checked ? imageModeSelect.value : "text_only");
   formData.append("image_count", imageCountSlider.value);
   formData.append("image_placement", imagePlacementInput.value);
-  formData.append("image_focus", imageFocusSelect.value);
+  formData.append("image_focus", "campuran");
 
   generateBtn.disabled = true;
   emptyState.classList.add("hidden");
@@ -394,7 +377,7 @@ function revealCardKey(card, soal, show) {
 }
 
 function renderAll(data) {
-  const { meta, quiz } = data;
+  const { meta, quiz, published } = data;
   userAnswers = {};
   allKeysVisible = false;
   toggleAllKeysBtn.textContent = "Tampilkan Semua Kunci";
@@ -403,9 +386,15 @@ function renderAll(data) {
   const gradeTxt = quiz.jenjang_kelas || "Umum";
   const subjTxt = quiz.mata_pelajaran || "Umum";
   quizMeta.textContent = `${quiz.daftar_soal.length} Soal • ${gradeTxt} • ${subjTxt} • Sumber: ${meta.filename}`;
-  publishBanner.classList.add("hidden");
-  publishQuizBtn.disabled = false;
-  publishQuizBtn.textContent = "Publish untuk Umum";
+
+  if (published && published.full_url) {
+    publishUrlText.textContent = published.full_url;
+    openPublishUrlBtn.href = published.url;
+    publishBanner.classList.remove("hidden");
+  } else {
+    publishBanner.classList.add("hidden");
+  }
+
   updateScore();
 
   quizList.innerHTML = "";
@@ -493,7 +482,6 @@ function renderAll(data) {
 
   quizContainer.classList.remove("hidden");
 
-  // Populate Drawer: JSON & Images
   jsonOutput.textContent = JSON.stringify(quiz, null, 2);
   imgCount.textContent = meta.extracted_images.length;
 
@@ -526,56 +514,6 @@ toggleAllKeysBtn.addEventListener("click", () => {
   });
 });
 
-// Open Publish Modal with pre-filled details
-publishQuizBtn.addEventListener("click", () => {
-  if (!latestQuizData) return;
-  const q = latestQuizData.quiz;
-  pubTitleInput.value = q.judul_materi || "Kuis Materi";
-  pubDescInput.value = q.deskripsi || `Kuis latihan dari materi ${q.sumber_file || "pembelajaran"}.`;
-  pubGradeDisplay.value = q.jenjang_kelas || "Umum";
-  pubSubjectDisplay.value = q.mata_pelajaran || "Umum";
-  publishModalBackdrop.classList.remove("hidden");
-});
-
-function closePublishModal() {
-  publishModalBackdrop.classList.add("hidden");
-}
-closePublishModalBtn.addEventListener("click", closePublishModal);
-cancelPublishModalBtn.addEventListener("click", closePublishModal);
-publishModalBackdrop.addEventListener("click", (e) => {
-  if (e.target === publishModalBackdrop) closePublishModal();
-});
-
-confirmPublishBtn.addEventListener("click", async () => {
-  if (!latestQuizData) return;
-  latestQuizData.quiz.judul_materi = pubTitleInput.value.trim() || latestQuizData.quiz.judul_materi;
-  latestQuizData.quiz.deskripsi = pubDescInput.value.trim();
-
-  confirmPublishBtn.disabled = true;
-  confirmPublishBtn.textContent = "Mempublikasikan...";
-  try {
-    const res = await fetch("/api/publish", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quiz: latestQuizData.quiz }),
-    });
-    const data = await res.json();
-    if (!res.ok || data.error) throw new Error(data.error || "Gagal mempublikasikan kuis.");
-    quizTitle.textContent = latestQuizData.quiz.judul_materi;
-    publishUrlText.textContent = data.full_url;
-    openPublishUrlBtn.href = data.url;
-    publishBanner.classList.remove("hidden");
-    publishQuizBtn.disabled = true;
-    publishQuizBtn.textContent = "Sudah Dipublish ✓";
-    closePublishModal();
-  } catch (err) {
-    showError(err.message);
-  } finally {
-    confirmPublishBtn.disabled = false;
-    confirmPublishBtn.textContent = "Publish Sekarang";
-  }
-});
-
 copyPublishUrlBtn.addEventListener("click", async () => {
   const url = publishUrlText.textContent.trim();
   if (!url) return;
@@ -584,7 +522,6 @@ copyPublishUrlBtn.addEventListener("click", async () => {
   setTimeout(() => (copyPublishUrlBtn.textContent = "Salin Link"), 1500);
 });
 
-// Copy & Download JSON inside Drawer
 document.getElementById("copyJsonBtn").addEventListener("click", async () => {
   if (!latestQuizData) return;
   await navigator.clipboard.writeText(JSON.stringify(latestQuizData.quiz, null, 2));

@@ -52,10 +52,17 @@ def _build_prompt(
             f"dan sisanya ({num_questions - target} soal) berbasis teks dengan `image_url`: `null`."
         )
     else:  # auto
-        image_rule = (
-            "Buat campuran soal teks dan soal bergambar (sertakan minimal 1-3 soal yang memakai gambar dari daftar di bawah). "
-            "Jika soal memakai gambar, isi `image_url` dengan URL PERSIS dari daftar. Jika hanya teks, isi `image_url`: `null`."
-        )
+        half_min = max(1, num_questions // 3)
+        half_max = max(1, (num_questions * 2) // 3)
+        if num_questions >= 2:
+            image_rule = (
+                f"WAJIB membuat CAMPURAN SEIMBANG antara soal teks dan soal bergambar: "
+                f"buat sekitar {half_min} sampai {half_max} soal yang memakai gambar (`image_url` diisi URL persis dari daftar), "
+                f"dan SISANYA WAJIB berupa soal teks murni dengan `image_url`: `null`. "
+                f"DILARANG menjadikan semua soal bergambar."
+            )
+        else:
+            image_rule = "Gunakan gambar dari daftar di bawah jika relevan, atau isi `image_url`: `null`."
 
     placement_rule = ""
     if has_images and image_mode != "text_only":

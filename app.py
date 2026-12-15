@@ -79,6 +79,8 @@ def api_generate():
     question_type = request.form.get("question_type", "pilihan_ganda").strip().lower()
     grade_level = request.form.get("grade_level", "Mahasiswa").strip() or "Mahasiswa"
     subject = request.form.get("subject", "Umum").strip() or "Umum"
+    custom_title = request.form.get("quiz_title", "").strip()
+    custom_desc = request.form.get("quiz_description", "").strip()
     image_mode = request.form.get("image_mode", "auto").strip().lower()
     image_focus = request.form.get("image_focus", "campuran").strip().lower()
     image_placement = request.form.get("image_placement", "on_question").strip().lower()
@@ -155,10 +157,19 @@ def api_generate():
         return jsonify({"error": str(exc)}), 502
 
     quiz_json, quality_report = validate_and_clean_quiz(raw_quiz, extracted)
+    if custom_title:
+        quiz_json["judul_materi"] = custom_title
+    if custom_desc:
+        quiz_json["deskripsi"] = custom_desc
     quiz_json["jenjang_kelas"] = grade_level
     quiz_json["mata_pelajaran"] = subject
     diff_labels = {"mudah": "Mudah", "campuran": "Sedang", "hots": "Sulit (Analisis)"}
     quiz_json["tingkat_kesulitan"] = diff_labels.get(difficulty, "Sedang")
+
+    # Auto-publish every generated quiz so it always appears on the Home Page
+    published_id = save_published_quiz(quiz_json)
+    published_rel_url = f"/quiz/{published_id}"
+    published_full_url = f"{request.host_url.rstrip('/')}{published_rel_url}"
 
     public_images = [
         {
@@ -174,6 +185,11 @@ def api_generate():
     return jsonify({
         "status": "ok",
         "mode": used_mode,
+        "published": {
+            "id": published_id,
+            "url": published_rel_url,
+            "full_url": published_full_url,
+        },
         "meta": {
             "filename": extracted["filename"],
             "total_pages": extracted["total_pages"],

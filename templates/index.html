@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -40,13 +40,14 @@
   </header>
 
   <main class="container workspace">
-    <!-- Sidebar Kiri: Unggah & Pengaturan -->
+    <!-- Sidebar Kiri -->
     <aside class="sidebar">
+      <!-- 1. File Materi (fileInput & folderInput placed OUTSIDE dropzone to prevent event bubbling!) -->
       <div class="card">
         <div class="section-title"><span class="step-badge">1</span> File atau Folder Materi</div>
+        <input type="file" id="fileInput" multiple style="display:none;" />
+        <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;" />
         <div class="dropzone" id="dropzone">
-          <input type="file" id="fileInput" multiple hidden />
-          <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
           <div class="dropzone-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -62,8 +63,50 @@
         </button>
       </div>
 
+      <!-- 2. Informasi Kuis (Terpisah dari Pengaturan Soal) -->
       <div class="card">
-        <div class="section-title"><span class="step-badge">2</span> Pengaturan Kuis</div>
+        <div class="section-title"><span class="step-badge">2</span> Informasi Kuis</div>
+        <div class="field">
+          <label for="quizTitleInput">Judul Kuis <span style="font-weight:400;color:var(--muted);">(opsional)</span></label>
+          <input type="text" id="quizTitleInput" placeholder="Otomatis dari isi materi jika kosong" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="gradeLevel">Jenjang / Kelas</label>
+            <select id="gradeLevel">
+              <option value="Umum">Umum</option>
+              <option value="SD">SD</option>
+              <option value="SMP Kelas 7">SMP Kelas 7</option>
+              <option value="SMP Kelas 8">SMP Kelas 8</option>
+              <option value="SMP Kelas 9">SMP Kelas 9</option>
+              <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
+              <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
+              <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
+              <option value="Mahasiswa" selected>Mahasiswa</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="subjectSelect">Mata Pelajaran</label>
+            <select id="subjectSelect"></select>
+          </div>
+        </div>
+
+        <div class="field hidden" id="customSubjectGroup" style="margin-top: 10px;">
+          <label for="customSubject">Nama Pelajaran / Kategori</label>
+          <input type="text" id="customSubject" placeholder="Misal: Fisika Kuantum, Sejarah, dll." />
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label for="quizDescInput">Deskripsi Singkat <span style="font-weight:400;color:var(--muted);">(opsional)</span></label>
+          <textarea id="quizDescInput" class="essay-input" style="min-height:60px;" placeholder="Penjelasan singkat tentang kuis ini..."></textarea>
+        </div>
+      </div>
+
+      <!-- 3. Pengaturan Soal -->
+      <div class="card">
+        <div class="section-title"><span class="step-badge">3</span> Pengaturan Soal</div>
         <div class="form-grid-2">
           <div class="field">
             <label for="numQuestions">Jumlah Soal</label>
@@ -94,38 +137,12 @@
             <option value="campuran">Campuran</option>
           </select>
         </div>
-
-        <div class="form-grid-2" style="margin-top: 10px;">
-          <div class="field">
-            <label for="gradeLevel">Jenjang / Kelas</label>
-            <select id="gradeLevel">
-              <option value="Umum">Umum</option>
-              <option value="SD">SD</option>
-              <option value="SMP Kelas 7">SMP Kelas 7</option>
-              <option value="SMP Kelas 8">SMP Kelas 8</option>
-              <option value="SMP Kelas 9">SMP Kelas 9</option>
-              <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
-              <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
-              <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
-              <option value="Mahasiswa" selected>Mahasiswa</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="subjectSelect">Mata Pelajaran</label>
-            <select id="subjectSelect"></select>
-          </div>
-        </div>
-
-        <div class="field hidden" id="customSubjectGroup" style="margin-top: 10px;">
-          <label for="customSubject">Nama Pelajaran / Kategori</label>
-          <input type="text" id="customSubject" placeholder="Misal: Fisika Kuantum, Sejarah, dll." />
-        </div>
       </div>
 
+      <!-- 4. Pengaturan Soal Gambar -->
       <div class="card">
         <div class="section-header-row">
-          <div class="section-title" style="margin-bottom:0;"><span class="step-badge">3</span> Pengaturan Soal Gambar</div>
+          <div class="section-title" style="margin-bottom:0;"><span class="step-badge">4</span> Soal Bergambar</div>
           <label class="switch">
             <input type="checkbox" id="enableImagesToggle" checked />
             <span class="slider-round"></span>
@@ -136,14 +153,13 @@
         </p>
 
         <div id="imageSettingsBody">
-          <!-- A. Jumlah Soal Bergambar -->
           <div class="field">
             <div class="label-row">
               <label for="imageMode">Jumlah Soal Bergambar</label>
               <span class="count-pill" id="imageCompositionBadge">Otomatis</span>
             </div>
             <select id="imageMode">
-              <option value="auto" selected>Otomatis (Sistem yang pilihkan)</option>
+              <option value="auto" selected>Campuran (Sebagian Gambar, Sebagian Teks)</option>
               <option value="custom">Atur Sendiri Jumlahnya</option>
               <option value="only_images">Semua Soal Pakai Gambar</option>
             </select>
@@ -154,7 +170,6 @@
             <div class="range-caption" id="imageRangeCaption">2 soal gambar + 3 soal teks</div>
           </div>
 
-          <!-- B. Posisi Gambar -->
           <div class="field" id="imagePlacementGroup">
             <label>Letak Gambar</label>
             <div class="segmented-group" id="placementButtons">
@@ -165,17 +180,6 @@
             <input type="hidden" id="imagePlacement" value="on_question" />
             <p class="field-hint" id="imagePlacementHint">Pertanyaan menampilkan 1 gambar, pilihan A–D berupa teks.</p>
           </div>
-
-          <!-- C. Fokus Pertanyaan -->
-          <div class="field" id="imageFocusGroup">
-            <label for="imageFocus">Yang Ditanyakan dari Gambar</label>
-            <select id="imageFocus">
-              <option value="campuran" selected>Bebas (Semua Jenis)</option>
-              <option value="identifikasi">Nama &amp; Bagian Gambar</option>
-              <option value="analisis">Alur &amp; Cara Kerja</option>
-            </select>
-            <p class="field-hint" id="imageFocusHint">Contoh: Menanyakan nama komponen maupun cara kerja diagram.</p>
-          </div>
         </div>
       </div>
 
@@ -185,17 +189,34 @@
 
     <!-- Area Utama: Preview Kuis -->
     <section class="main-stage">
-      <!-- Empty State Simpel -->
+      <!-- Empty State dengan panduan langkah visual -->
       <div class="empty-card" id="emptyState">
         <div class="empty-illustration">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
           </svg>
         </div>
         <h2>Siap membuat kuis dari materimu</h2>
-        <p>Unggah file materi di sebelah kiri, atur jumlah soal sesuai kebutuhan, lalu klik <strong>Buat Kuis Sekarang</strong>.</p>
+        <p>Unggah file materi di sebelah kiri, lengkapi informasi kelas &amp; pelajaran, lalu klik <strong>Buat Kuis Sekarang</strong>. Kuis yang dibuat otomatis tampil di Beranda Kuis.</p>
+
+        <div class="empty-steps">
+          <div class="empty-step-item">
+            <span>1</span>
+            <strong>Unggah Materi</strong>
+            <small>PDF, PPTX, DOCX, atau 1 Folder</small>
+          </div>
+          <div class="empty-step-item">
+            <span>2</span>
+            <strong>Atur Info &amp; Soal</strong>
+            <small>Kelas, pelajaran, &amp; jumlah soal</small>
+          </div>
+          <div class="empty-step-item">
+            <span>3</span>
+            <strong>Otomatis Terbit</strong>
+            <small>Langsung tampil di Beranda &amp; siap unduh</small>
+          </div>
+        </div>
       </div>
 
       <!-- Loading State -->
@@ -213,7 +234,6 @@
             <p class="quiz-meta" id="quizMeta"></p>
           </div>
           <div class="quiz-stats">
-            <button class="btn-publish" id="publishQuizBtn" type="button">Publish untuk Umum</button>
             <div class="export-dropdown">
               <button class="btn-secondary" id="exportToggleBtn" type="button">Unduh Soal ▾</button>
               <div class="export-menu hidden" id="exportMenu">
@@ -230,12 +250,12 @@
 
         <div class="publish-banner hidden" id="publishBanner">
           <div>
-            <strong>Kuis sudah dipublikasikan!</strong>
+            <strong>✓ Kuis otomatis dipublikasikan ke Beranda!</strong>
             <div class="publish-url" id="publishUrlText"></div>
           </div>
           <div class="publish-actions">
             <button type="button" class="btn-secondary" id="copyPublishUrlBtn">Salin Link</button>
-            <a href="#" target="_blank" class="btn-secondary" id="openPublishUrlBtn" style="text-decoration:none;">Buka Link</a>
+            <a href="#" target="_blank" class="btn-secondary" id="openPublishUrlBtn" style="text-decoration:none;">Lihat Detail Kuis</a>
           </div>
         </div>
 
@@ -276,41 +296,7 @@
     </div>
   </aside>
 
-  <!-- Modal Konfirmasi Publish ke Beranda -->
-  <div class="modal-backdrop hidden" id="publishModalBackdrop">
-    <div class="modal-card" role="dialog" aria-modal="true">
-      <div class="modal-header">
-        <h3>Publikasikan Kuis ke Beranda</h3>
-        <button type="button" class="icon-close" id="closePublishModalBtn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="field">
-          <label for="pubTitleInput">Judul Kuis</label>
-          <input type="text" id="pubTitleInput" placeholder="Masukkan judul kuis..." />
-        </div>
-        <div class="field">
-          <label for="pubDescInput">Deskripsi Singkat</label>
-          <textarea id="pubDescInput" class="essay-input" style="min-height:74px;" placeholder="Jelaskan singkat isi kuis ini..."></textarea>
-        </div>
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="pubGradeDisplay">Jenjang / Kelas</label>
-            <input type="text" id="pubGradeDisplay" readonly style="background:var(--surface-soft);" />
-          </div>
-          <div class="field">
-            <label for="pubSubjectDisplay">Mata Pelajaran</label>
-            <input type="text" id="pubSubjectDisplay" readonly style="background:var(--surface-soft);" />
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-ghost" id="cancelPublishModalBtn">Batal</button>
-        <button type="button" class="btn-publish" id="confirmPublishBtn" style="padding:9px 18px;">Publish Sekarang</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="/static/subjects.js?v=7"></script>
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/subjects.js?v=8"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
