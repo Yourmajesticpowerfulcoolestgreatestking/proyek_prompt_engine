@@ -117,22 +117,24 @@ def export_to_pdf(quiz: dict, extracted_images_dir: str) -> io.BytesIO:
             page = doc.new_page()
             y = 50
 
-    def draw_wrapped(text, fontsize=10.5, x=margin, bold=False, color=(0.1, 0.14, 0.2), extra_gap=3):
+    def draw_wrapped(text, fontsize=10.5, x=margin, bold=False, color=(0.1, 0.14, 0.2), extra_gap=2):
         nonlocal page, y
         fontname = "hebo" if bold else "helv"
+        # Estimate generous max height so insert_textbox succeeds, then use remaining height (rc) for exact y advance
         usable_w = (margin + max_w) - x
-        chars_per_line = max(40, int(usable_w / (fontsize * 0.52)))
-        lines_est = max(1, (len(text) // chars_per_line) + text.count("\n") + 1)
-        line_h = fontsize * 1.3
-        box_h = lines_est * line_h + 6
-        ensure_space(box_h)
-        rect = pymupdf.Rect(x, y, margin + max_w, y + box_h + 10)
+        chars_per_line = max(45, int(usable_w / (fontsize * 0.45)))
+        lines_est = max(1, (len(text) // chars_per_line) + text.count("\n") + 2)
+        box_h = lines_est * (fontsize * 1.45) + 12
+        ensure_space(min(box_h, 80))
+        rect = pymupdf.Rect(x, y, margin + max_w, y + box_h)
         rc = page.insert_textbox(rect, text, fontsize=fontsize, fontname=fontname, color=color)
         if rc < 0:
-            box_h += abs(rc) + 10
+            box_h += abs(rc) + 16
+            ensure_space(box_h)
             rect = pymupdf.Rect(x, y, margin + max_w, y + box_h)
-            page.insert_textbox(rect, text, fontsize=fontsize, fontname=fontname, color=color)
-        y += (lines_est * line_h) + extra_gap
+            rc = page.insert_textbox(rect, text, fontsize=fontsize, fontname=fontname, color=color)
+        used_h = max(fontsize * 1.2, box_h - max(0.0, rc))
+        y += used_h + extra_gap
 
     draw_wrapped(quiz.get("judul_materi", "Naskah Soal Kuis"), fontsize=15, bold=True)
     draw_wrapped(
