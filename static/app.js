@@ -305,6 +305,10 @@ generateBtn.addEventListener("click", async () => {
       method: "POST",
       body: formData,
     });
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      throw new Error("Koneksi ke server terputus atau waktu proses habis. Silakan coba lagi.");
+    }
     const data = await res.json();
 
     if (!res.ok || data.error) {
@@ -464,6 +468,7 @@ function renderAll(data) {
       </div>
       <div class="explanation-box hidden">
         <strong>Kunci Jawaban:</strong> ${soal.kunci_jawaban}
+        ${soal.pembahasan ? `<div style="margin-top:4px;color:#475569;"><strong>Pembahasan:</strong> ${soal.pembahasan}</div>` : ""}
       </div>
     `;
 

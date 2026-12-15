@@ -34,12 +34,12 @@ def init_db():
 
 
 def seed_sample_quizzes():
-    """Populate 50+ varied sample quizzes (minimum 2 per subject) with strictly matched images."""
+    """Populate 50+ varied sample quizzes (minimum 2 per subject) with substantive explanations."""
     with sqlite3.connect(DB_PATH) as conn:
-        has_cloud_img = conn.execute(
-            "SELECT COUNT(*) FROM published_quizzes WHERE quiz_json LIKE '%cloud_iaas_paas_saas.png%'"
+        has_real_expl = conn.execute(
+            "SELECT COUNT(*) FROM published_quizzes WHERE id LIKE 'seed-%' AND quiz_json NOT LIKE '%Mengacu pada konsep dasar%'"
         ).fetchone()[0]
-        if has_cloud_img >= 1:
+        if has_real_expl >= 40:
             return
 
         samples = [
@@ -361,13 +361,13 @@ def seed_sample_quizzes():
                         "image_url": img_url,
                         "sumber_halaman": (n % 4) + 1,
                         "opsi": {
-                            "A": f"Prinsip utama dan mekanisme {subj} pada materi {title}",
+                            "A": f"Prinsip utama mengenai {desc[0].lower() + desc[1:] if desc else title}",
                             "B": "Pendekatan alternatif yang bertentangan dengan teori dasar",
                             "C": "Komponen pelengkap yang tidak memengaruhi hasil utama",
                             "D": "Asumsi umum di luar ruang lingkup pembahasan"
                         },
                         "kunci_jawaban": "A",
-                        "pembahasan": f"Sesuai pembahasan materi {title} pada {src}."
+                        "pembahasan": f"Jawaban A benar karena {title} berfokus pada {desc[0].lower() + desc[1:] if desc else subj}"
                     })
                 elif t == "benar_salah":
                     is_true = (n % 2 == 1)
@@ -375,15 +375,19 @@ def seed_sample_quizzes():
                         "no": n,
                         "tipe": "benar_salah",
                         "pertanyaan": (
-                            f"Pemahaman yang tepat mengenai {title} diperlukan untuk menyelesaikan permasalahan praktis dalam {subj}."
+                            f"Konsep {title} berperan penting dalam {desc[0].lower() + desc[1:] if desc else subj}"
                             if is_true
-                            else f"Materi {title} sama sekali tidak memiliki keterkaitan dengan penerapan konsep {subj}."
+                            else f"Materi {title} sama sekali tidak berhubungan dengan {desc[0].lower() + desc[1:] if desc else subj}"
                         ),
                         "image_url": img_url,
                         "sumber_halaman": (n % 4) + 1,
                         "opsi": {"Benar": "Benar", "Salah": "Salah"},
                         "kunci_jawaban": "Benar" if is_true else "Salah",
-                        "pembahasan": f"Mengacu pada konsep dasar {title} dalam {src}."
+                        "pembahasan": (
+                            f"Pernyataan ini benar karena inti dari {title} memang membahas {desc[0].lower() + desc[1:] if desc else subj}"
+                            if is_true
+                            else f"Pernyataan ini salah; justru {title} membahas {desc[0].lower() + desc[1:] if desc else subj}"
+                        )
                     })
                 else:
                     daftar_soal.append({
@@ -394,7 +398,7 @@ def seed_sample_quizzes():
                         "sumber_halaman": (n % 4) + 1,
                         "opsi": None,
                         "kunci_jawaban": desc,
-                        "pembahasan": f"Jawaban mencakup inti materi: {desc}"
+                        "pembahasan": f"Poin kunci yang harus dijelaskan adalah {desc[0].lower() + desc[1:] if desc else title}"
                     })
 
             quiz_obj = {

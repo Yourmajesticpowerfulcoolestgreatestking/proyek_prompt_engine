@@ -610,6 +610,7 @@
           <button type="button" class="btn key-btn">Lihat Kunci Jawaban</button>
           <div class="key-box hidden">
             <strong>Kunci Jawaban:</strong> ${soal.kunci_jawaban}
+            ${soal.pembahasan ? `<div style="margin-top:4px;color:#475569;"><strong>Pembahasan:</strong> ${soal.pembahasan}</div>` : ""}
           </div>
         `;
 

@@ -120,7 +120,7 @@ ATURAN KETAT:
 6. Tipe Soal: {qtype_rule}
 7. Tingkat kesulitan: {difficulty_desc}
 8. Aturan Gambar: {image_rule} {placement_rule} {image_focus_desc}
-9. Setiap soal WAJIB memiliki `sumber_halaman` dan `pembahasan` yang jelas.
+9. Setiap soal WAJIB memiliki `sumber_halaman` dan `pembahasan` yang menjelaskan konsep/alasan mengapa jawaban tersebut benar secara edukatif (DILARANG menulis pembahasan kosong/generik seperti "Sesuai materi halaman X").
 10. Output HARUS berupa JSON VALID murni tanpa teks lain di luar JSON.
 
 SKEMA JSON WAJIB:

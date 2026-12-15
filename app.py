@@ -16,7 +16,19 @@ from llm_client import (
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
-app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024  # Max 30 MB upload
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # Max 50 MB upload
+
+
+@app.errorhandler(413)
+def handle_file_too_large(_e):
+    return jsonify({"error": "Ukuran file atau folder terlalu besar (maksimal 50 MB)."}), 413
+
+
+@app.errorhandler(500)
+def handle_internal_error(_e):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Terjadi kesalahan di server saat memproses materi. Silakan coba lagi."}), 500
+    return "Terjadi kesalahan pada server.", 500
 
 EXTRACTED_IMAGES_DIR = os.path.join(app.root_path, "static", "extracted_images")
 os.makedirs(EXTRACTED_IMAGES_DIR, exist_ok=True)
