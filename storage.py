@@ -34,12 +34,12 @@ def init_db():
 
 
 def seed_sample_quizzes():
-    """Populate 50+ varied sample quizzes (minimum 2 per subject) with matching subject images."""
+    """Populate 50+ varied sample quizzes (minimum 2 per subject) with strictly matched images."""
     with sqlite3.connect(DB_PATH) as conn:
-        has_matched_img = conn.execute(
-            "SELECT COUNT(*) FROM published_quizzes WHERE title LIKE '%Tata Surya%' AND quiz_json LIKE '%tata_surya.png%'"
+        has_cloud_img = conn.execute(
+            "SELECT COUNT(*) FROM published_quizzes WHERE quiz_json LIKE '%cloud_iaas_paas_saas.png%'"
         ).fetchone()[0]
-        if has_matched_img >= 1:
+        if has_cloud_img >= 1:
             return
 
         samples = [
@@ -250,7 +250,7 @@ def seed_sample_quizzes():
             "demo-net-01": ("Mahasiswa", "Jaringan Komputer", "Menguji pemahaman mengenai topologi jaringan dasar (Star), fungsi Switch pada Layer 2, dan peran Router pada Layer 3 Model OSI.", "Sedang"),
             "demo-tcp-02": ("Mahasiswa", "Jaringan Komputer", "Latihan konsep protokol Transport Layer yang membandingkan keandalan koneksi TCP (Three-Way Handshake) dan kecepatan UDP.", "Mudah"),
             "demo-mix-03": ("Mahasiswa", "Jaringan Komputer", "Kuis campuran seputar pengalamatan IPv4, pembagian Network/Host ID, fungsi NAT pada Router, dan resolusi nama domain DNS.", "Sulit (Analisis)"),
-            "demo-imgopt-04": ("Mahasiswa", "Cloud Computing", "Evaluasi visual untuk mengenali arsitektur jaringan dan alur komunikasi paket melalui pilihan jawaban bergambar.", "Sedang"),
+            "demo-imgopt-04": ("Mahasiswa", "Jaringan Komputer", "Evaluasi visual untuk mengenali arsitektur jaringan, topologi Star, dan proses Three-Way Handshake melalui pilihan jawaban bergambar.", "Sedang"),
         }
         for qid, title, src, total, quiz_obj, created in samples:
             grade, subj, desc, diff = meta_map.get(qid, ("Mahasiswa", "Umum", "", "Sedang"))
@@ -260,7 +260,7 @@ def seed_sample_quizzes():
             quiz_obj["tingkat_kesulitan"] = diff
             conn.execute(
                 """
-                INSERT OR IGNORE INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
+                INSERT OR REPLACE INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (qid, title, src, total, grade, subj, json.dumps(quiz_obj, ensure_ascii=False), created),
@@ -335,7 +335,9 @@ def seed_sample_quizzes():
                 matched_img = "/static/sample_images/tata_surya.png"
             elif "Gerbang Logika" in title:
                 matched_img = "/static/sample_images/gerbang_logika.png"
-            elif "Jaringan" in subj or "Cloud" in subj:
+            elif "IaaS" in title:
+                matched_img = "/static/sample_images/cloud_iaas_paas_saas.png"
+            elif "Jaringan" in subj:
                 matched_img = "/static/sample_images/alur_switch_router.png"
 
             daftar_soal = []

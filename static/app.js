@@ -413,7 +413,7 @@ function renderAll(data) {
         <div class="essay-wrap">
           <textarea class="essay-input" placeholder="Ketik jawabanmu di sini..."></textarea>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn-secondary check-essay-btn">Cek Jawaban Esai</button>
+            <button type="button" class="btn-secondary check-essay-btn">Done</button>
             <span class="essay-feedback" style="font-size:12.5px;font-weight:600;"></span>
           </div>
         </div>`;
@@ -512,6 +512,7 @@ function renderAll(data) {
           userAnswers[soal.no] = result;
           fb.style.color = result.sesuai ? "#15803d" : "#b91c1c";
           fb.textContent = `${result.sesuai ? "✓ Sesuai" : "✕ Kurang tepat"} (${result.skor}%) — ${result.umpan_balik}`;
+          checkEssayBtn.textContent = "Done ✓";
           updateScore();
         } catch (e) {
           fb.style.color = "#b91c1c";

@@ -97,8 +97,11 @@
       padding: 4px 10px;
       border-radius: 6px;
     }
-    .tag-grade { background: #fef3c7; color: #92400e; }
-    .tag-subj { background: #e0f2fe; color: #0369a1; }
+    .tag-grade-sd { background: #dcfce7; color: #166534; }
+    .tag-grade-smp { background: #fef3c7; color: #92400e; }
+    .tag-grade-sma { background: #dbeafe; color: #1e40af; }
+    .tag-grade-mhs { background: #ede9fe; color: #5b21b6; }
+    .tag-grade-umum { background: #f1f5f9; color: #334155; }
 
     .detail-sidebar h1 {
       font-size: 19px;
@@ -523,12 +526,19 @@
       allVisible = false;
       toggleAllBtn.textContent = "Tampilkan Semua Kunci";
 
+      const gradeStr = (QUIZ_DATA.jenjang_kelas || "").toLowerCase();
+      let gradeCls = "tag-grade-umum";
+      if (gradeStr.includes("sd")) gradeCls = "tag-grade-sd";
+      else if (gradeStr.includes("smp")) gradeCls = "tag-grade-smp";
+      else if (gradeStr.includes("sma") || gradeStr.includes("smk")) gradeCls = "tag-grade-sma";
+      else if (gradeStr.includes("mahasiswa")) gradeCls = "tag-grade-mhs";
+
       tagRow.innerHTML = "";
       if (QUIZ_DATA.jenjang_kelas) {
-        tagRow.innerHTML += `<span class="tag tag-grade">${QUIZ_DATA.jenjang_kelas}</span>`;
+        tagRow.innerHTML += `<span class="tag ${gradeCls}">${QUIZ_DATA.jenjang_kelas}</span>`;
       }
       if (QUIZ_DATA.mata_pelajaran) {
-        tagRow.innerHTML += `<span class="tag tag-subj">${QUIZ_DATA.mata_pelajaran}</span>`;
+        tagRow.innerHTML += `<span class="tag ${gradeCls}">${QUIZ_DATA.mata_pelajaran}</span>`;
       }
 
       titleEl.textContent = QUIZ_DATA.judul_materi || "Detail Kuis";
@@ -561,7 +571,7 @@
             <div style="display:flex;flex-direction:column;gap:8px;">
               <textarea class="essay-input" placeholder="Ketik jawabanmu di sini..."></textarea>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <button type="button" class="btn check-essay-btn" style="width:auto;padding:7px 14px;font-size:12.5px;">Cek Jawaban Esai</button>
+                <button type="button" class="btn check-essay-btn" style="width:auto;padding:7px 14px;font-size:12.5px;">Done</button>
                 <span class="essay-feedback" style="font-size:12.5px;font-weight:600;"></span>
               </div>
             </div>`;
@@ -645,6 +655,7 @@
               userAnswers[soal.no] = result;
               fb.style.color = result.sesuai ? "#15803d" : "#b91c1c";
               fb.textContent = `${result.sesuai ? "✓ Sesuai" : "✕ Kurang tepat"} (${result.skor}%) — ${result.umpan_balik}`;
+              checkEssayBtn.textContent = "Done ✓";
               updateScore();
             } catch (e) {
               fb.style.color = "#b91c1c";

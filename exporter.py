@@ -11,17 +11,21 @@ import pymupdf
 
 
 def _resolve_local_image(image_url: str, extracted_images_dir: str):
-    """Map an extracted image URL back to its local file path under static/extracted_images."""
+    """Map an extracted or sample image URL back to its local file path under static/."""
     if not image_url:
         return None
     try:
         path = urlparse(image_url).path
-        marker = "/static/extracted_images/"
-        if marker in path:
-            rel = path.split(marker, 1)[1].replace("/", os.sep)
-            full_path = os.path.normpath(os.path.join(extracted_images_dir, rel))
-            if full_path.startswith(os.path.normpath(extracted_images_dir)) and os.path.exists(full_path):
-                return full_path
+        static_root = os.path.dirname(os.path.normpath(extracted_images_dir))
+        for marker, base_dir in (
+            ("/static/extracted_images/", extracted_images_dir),
+            ("/static/sample_images/", os.path.join(static_root, "sample_images")),
+        ):
+            if marker in path:
+                rel = path.split(marker, 1)[1].replace("/", os.sep)
+                full_path = os.path.normpath(os.path.join(base_dir, rel))
+                if full_path.startswith(os.path.normpath(base_dir)) and os.path.exists(full_path):
+                    return full_path
     except Exception:
         pass
     return None
@@ -64,16 +68,21 @@ def export_to_docx(quiz: dict, extracted_images_dir: str) -> io.BytesIO:
             for key, val in opsi.items():
                 p_opt = doc.add_paragraph()
                 p_opt.paragraph_format.left_indent = Inches(0.3)
+                p_opt.paragraph_format.space_before = Pt(0)
                 p_opt.paragraph_format.space_after = Pt(2)
+                p_opt.paragraph_format.line_spacing = 1.1
                 if isinstance(val, dict):
                     p_opt.add_run(f"{key}. {val.get('teks', '')}")
                     opt_img = _resolve_local_image(val.get("image_url"), extracted_images_dir)
                     if opt_img:
                         p_opt_img = doc.add_paragraph()
                         p_opt_img.paragraph_format.left_indent = Inches(0.55)
+                        p_opt_img.paragraph_format.space_before = Pt(0)
+                        p_opt_img.paragraph_format.space_after = Pt(3)
                         p_opt_img.add_run().add_picture(opt_img, width=Inches(2.4))
                 else:
-                    p_opt.add_run(f"{key}. {val}")
+                    line_txt = f"{val}" if (tipe == "benar_salah" or str(key) == str(val)) else f"{key}. {val}"
+                    p_opt.add_run(line_txt)
         elif tipe == "esai":
             p_ans_line = doc.add_paragraph("Jawaban: ____________________________________________________________")
             p_ans_line.paragraph_format.left_indent = Inches(0.3)
@@ -108,19 +117,22 @@ def export_to_pdf(quiz: dict, extracted_images_dir: str) -> io.BytesIO:
             page = doc.new_page()
             y = 50
 
-    def draw_wrapped(text, fontsize=10.5, x=margin, bold=False, color=(0.1, 0.14, 0.2)):
+    def draw_wrapped(text, fontsize=10.5, x=margin, bold=False, color=(0.1, 0.14, 0.2), extra_gap=3):
         nonlocal page, y
         fontname = "hebo" if bold else "helv"
-        lines_est = max(1, (len(text) // 78) + text.count("\n") + 1)
-        box_h = lines_est * (fontsize * 1.45) + 8
+        usable_w = (margin + max_w) - x
+        chars_per_line = max(40, int(usable_w / (fontsize * 0.52)))
+        lines_est = max(1, (len(text) // chars_per_line) + text.count("\n") + 1)
+        line_h = fontsize * 1.3
+        box_h = lines_est * line_h + 6
         ensure_space(box_h)
-        rect = pymupdf.Rect(x, y, margin + max_w, y + box_h)
+        rect = pymupdf.Rect(x, y, margin + max_w, y + box_h + 10)
         rc = page.insert_textbox(rect, text, fontsize=fontsize, fontname=fontname, color=color)
         if rc < 0:
-            box_h += abs(rc) + 12
+            box_h += abs(rc) + 10
             rect = pymupdf.Rect(x, y, margin + max_w, y + box_h)
             page.insert_textbox(rect, text, fontsize=fontsize, fontname=fontname, color=color)
-        y += min(box_h, lines_est * fontsize * 1.4 + 6)
+        y += (lines_est * line_h) + extra_gap
 
     draw_wrapped(quiz.get("judul_materi", "Naskah Soal Kuis"), fontsize=15, bold=True)
     draw_wrapped(
@@ -151,7 +163,8 @@ def export_to_pdf(quiz: dict, extracted_images_dir: str) -> io.BytesIO:
                         page.insert_image(pymupdf.Rect(margin + 36, y, margin + 196, y + 95), filename=opt_img, keep_proportion=True)
                         y += 102
                 else:
-                    draw_wrapped(f"{key}. {val}", fontsize=10, x=margin + 18)
+                    line_txt = f"{val}" if (tipe == "benar_salah" or str(key) == str(val)) else f"{key}. {val}"
+                    draw_wrapped(line_txt, fontsize=10, x=margin + 18, extra_gap=2)
         elif tipe == "esai":
             draw_wrapped("Jawaban: ........................................................................", fontsize=10, x=margin + 18)
 
