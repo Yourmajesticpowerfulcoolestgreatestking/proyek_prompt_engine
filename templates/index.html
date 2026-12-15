@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -43,7 +43,7 @@
     <!-- Sidebar Kiri: Unggah & Pengaturan -->
     <aside class="sidebar">
       <div class="card">
-        <div class="section-title">1. File atau Folder Materi</div>
+        <div class="section-title"><span class="step-badge">1</span> File atau Folder Materi</div>
         <div class="dropzone" id="dropzone">
           <input type="file" id="fileInput" multiple hidden />
           <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
@@ -63,7 +63,7 @@
       </div>
 
       <div class="card">
-        <div class="section-title">2. Pengaturan Kuis</div>
+        <div class="section-title"><span class="step-badge">2</span> Pengaturan Kuis</div>
         <div class="form-grid-2">
           <div class="field">
             <label for="numQuestions">Jumlah Soal</label>
@@ -125,7 +125,7 @@
 
       <div class="card">
         <div class="section-header-row">
-          <div class="section-title" style="margin-bottom:0;">3. Pengaturan Soal Gambar</div>
+          <div class="section-title" style="margin-bottom:0;"><span class="step-badge">3</span> Pengaturan Soal Gambar</div>
           <label class="switch">
             <input type="checkbox" id="enableImagesToggle" checked />
             <span class="slider-round"></span>
@@ -276,7 +276,41 @@
     </div>
   </aside>
 
-  <script src="/static/subjects.js?v=5"></script>
-  <script src="/static/app.js?v=5"></script>
+  <!-- Modal Konfirmasi Publish ke Beranda -->
+  <div class="modal-backdrop hidden" id="publishModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Publikasikan Kuis ke Beranda</h3>
+        <button type="button" class="icon-close" id="closePublishModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="pubTitleInput">Judul Kuis</label>
+          <input type="text" id="pubTitleInput" placeholder="Masukkan judul kuis..." />
+        </div>
+        <div class="field">
+          <label for="pubDescInput">Deskripsi Singkat</label>
+          <textarea id="pubDescInput" class="essay-input" style="min-height:74px;" placeholder="Jelaskan singkat isi kuis ini..."></textarea>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pubGradeDisplay">Jenjang / Kelas</label>
+            <input type="text" id="pubGradeDisplay" readonly style="background:var(--surface-soft);" />
+          </div>
+          <div class="field">
+            <label for="pubSubjectDisplay">Mata Pelajaran</label>
+            <input type="text" id="pubSubjectDisplay" readonly style="background:var(--surface-soft);" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="cancelPublishModalBtn">Batal</button>
+        <button type="button" class="btn-publish" id="confirmPublishBtn" style="padding:9px 18px;">Publish Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/subjects.js?v=7"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -41,7 +41,11 @@
 
     <!-- Search + Single Filter Pop-up Trigger -->
     <div class="search-filter-row">
-      <div class="search-box" style="max-width:none;flex:1;">
+      <div class="search-box-wrap">
+        <svg class="search-box-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
         <input type="text" id="searchArchive" placeholder="Cari judul kuis, mata pelajaran, atau kelas..." />
       </div>
       <button type="button" class="btn-filter-trigger" id="openFilterModalBtn">
@@ -157,7 +161,7 @@
     </div>
   </div>
 
-  <script src="/static/subjects.js?v=6"></script>
+  <script src="/static/subjects.js?v=7"></script>
   <script>
     const searchInput = document.getElementById("searchArchive");
     const openFilterModalBtn = document.getElementById("openFilterModalBtn");

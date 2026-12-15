@@ -49,6 +49,16 @@ const publishUrlText = document.getElementById("publishUrlText");
 const copyPublishUrlBtn = document.getElementById("copyPublishUrlBtn");
 const openPublishUrlBtn = document.getElementById("openPublishUrlBtn");
 
+// Publish Modal Elements
+const publishModalBackdrop = document.getElementById("publishModalBackdrop");
+const closePublishModalBtn = document.getElementById("closePublishModalBtn");
+const cancelPublishModalBtn = document.getElementById("cancelPublishModalBtn");
+const confirmPublishBtn = document.getElementById("confirmPublishBtn");
+const pubTitleInput = document.getElementById("pubTitleInput");
+const pubDescInput = document.getElementById("pubDescInput");
+const pubGradeDisplay = document.getElementById("pubGradeDisplay");
+const pubSubjectDisplay = document.getElementById("pubSubjectDisplay");
+
 // Drawer Elements
 const menuToggleBtn = document.getElementById("menuToggleBtn");
 const closeDrawerBtn = document.getElementById("closeDrawerBtn");
@@ -516,11 +526,33 @@ toggleAllKeysBtn.addEventListener("click", () => {
   });
 });
 
-// Publish Quiz to Public URL
-publishQuizBtn.addEventListener("click", async () => {
+// Open Publish Modal with pre-filled details
+publishQuizBtn.addEventListener("click", () => {
   if (!latestQuizData) return;
-  publishQuizBtn.disabled = true;
-  publishQuizBtn.textContent = "Mempublikasikan...";
+  const q = latestQuizData.quiz;
+  pubTitleInput.value = q.judul_materi || "Kuis Materi";
+  pubDescInput.value = q.deskripsi || `Kuis latihan dari materi ${q.sumber_file || "pembelajaran"}.`;
+  pubGradeDisplay.value = q.jenjang_kelas || "Umum";
+  pubSubjectDisplay.value = q.mata_pelajaran || "Umum";
+  publishModalBackdrop.classList.remove("hidden");
+});
+
+function closePublishModal() {
+  publishModalBackdrop.classList.add("hidden");
+}
+closePublishModalBtn.addEventListener("click", closePublishModal);
+cancelPublishModalBtn.addEventListener("click", closePublishModal);
+publishModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === publishModalBackdrop) closePublishModal();
+});
+
+confirmPublishBtn.addEventListener("click", async () => {
+  if (!latestQuizData) return;
+  latestQuizData.quiz.judul_materi = pubTitleInput.value.trim() || latestQuizData.quiz.judul_materi;
+  latestQuizData.quiz.deskripsi = pubDescInput.value.trim();
+
+  confirmPublishBtn.disabled = true;
+  confirmPublishBtn.textContent = "Mempublikasikan...";
   try {
     const res = await fetch("/api/publish", {
       method: "POST",
@@ -529,14 +561,18 @@ publishQuizBtn.addEventListener("click", async () => {
     });
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || "Gagal mempublikasikan kuis.");
+    quizTitle.textContent = latestQuizData.quiz.judul_materi;
     publishUrlText.textContent = data.full_url;
     openPublishUrlBtn.href = data.url;
     publishBanner.classList.remove("hidden");
+    publishQuizBtn.disabled = true;
     publishQuizBtn.textContent = "Sudah Dipublish ✓";
+    closePublishModal();
   } catch (err) {
     showError(err.message);
-    publishQuizBtn.disabled = false;
-    publishQuizBtn.textContent = "Publish untuk Umum";
+  } finally {
+    confirmPublishBtn.disabled = false;
+    confirmPublishBtn.textContent = "Publish Sekarang";
   }
 });
 
