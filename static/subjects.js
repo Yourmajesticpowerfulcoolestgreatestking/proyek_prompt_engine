@@ -212,6 +212,8 @@ function populateGradeDatalist(datalistEl, includeAllOption = false) {
 }
 
 function attachComboBox(inputEl, toggleBtn, menuEl, getItemsFn, onSelectFn) {
+  const wrap = inputEl.closest(".combo-wrap") || inputEl.parentElement;
+
   function renderItems(filterText = "") {
     const items = getItemsFn() || [];
     const q = filterText.trim().toLowerCase();
@@ -226,6 +228,7 @@ function attachComboBox(inputEl, toggleBtn, menuEl, getItemsFn, onSelectFn) {
       btn.textContent = item;
       btn.addEventListener("mousedown", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         inputEl.value = item;
         menuEl.classList.add("hidden");
         if (onSelectFn) onSelectFn(item);
@@ -234,14 +237,14 @@ function attachComboBox(inputEl, toggleBtn, menuEl, getItemsFn, onSelectFn) {
     });
   }
 
-  toggleBtn.addEventListener("click", (e) => {
+  toggleBtn.addEventListener("mousedown", (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    const isHidden = menuEl.classList.contains("hidden");
+    const wasHidden = menuEl.classList.contains("hidden");
     document.querySelectorAll(".combo-menu").forEach(m => m.classList.add("hidden"));
-    if (isHidden) {
+    if (wasHidden) {
       renderItems("");
       menuEl.classList.remove("hidden");
-      inputEl.focus();
     }
   });
 
@@ -251,9 +254,9 @@ function attachComboBox(inputEl, toggleBtn, menuEl, getItemsFn, onSelectFn) {
     if (onSelectFn) onSelectFn(inputEl.value);
   });
 
-  inputEl.addEventListener("blur", () => {
-    setTimeout(() => menuEl.classList.add("hidden"), 150);
-  });
+  if (wrap) {
+    wrap.addEventListener("click", (e) => e.stopPropagation());
+  }
 }
 
 document.addEventListener("click", () => {

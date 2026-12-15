@@ -8,6 +8,7 @@ from validator import validate_and_clean_quiz
 from exporter import export_to_docx, export_to_pdf, export_to_csv, embed_local_images_base64
 from storage import init_db, save_published_quiz, get_published_quiz, list_published_quizzes, delete_published_quiz
 from llm_client import (
+    check_essay_semantic,
     generate_demo_quiz,
     generate_with_gemini,
     generate_with_openai_compatible,
@@ -234,6 +235,17 @@ def api_delete_published(quiz_id):
     if not deleted:
         return jsonify({"error": "Kuis tidak ditemukan."}), 404
     return jsonify({"status": "ok"})
+
+
+@app.route("/api/check-essay", methods=["POST"])
+def api_check_essay():
+    payload = request.get_json(silent=True) or {}
+    question = str(payload.get("pertanyaan", "")).strip()
+    reference_key = str(payload.get("kunci_jawaban", "")).strip()
+    user_answer = str(payload.get("jawaban_user", "")).strip()
+    api_key = _load_env_key()
+    result = check_essay_semantic(question, reference_key, user_answer, api_key=api_key)
+    return jsonify(result)
 
 
 @app.route("/api/export/<fmt>", methods=["POST"])

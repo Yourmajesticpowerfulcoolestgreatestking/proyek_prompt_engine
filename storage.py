@@ -34,13 +34,12 @@ def init_db():
 
 
 def seed_sample_quizzes():
-    """Populate 50+ varied sample quizzes (minimum 2 per subject) with mixed counts, types, and images."""
+    """Populate 50+ varied sample quizzes (minimum 2 per subject) with matching subject images."""
     with sqlite3.connect(DB_PATH) as conn:
-        # Refresh seed-* items if they still have the old uniform 3-question structure
-        has_varied = conn.execute(
-            "SELECT COUNT(*) FROM published_quizzes WHERE id LIKE 'seed-%' AND total_questions > 3"
+        has_matched_img = conn.execute(
+            "SELECT COUNT(*) FROM published_quizzes WHERE title LIKE '%Tata Surya%' AND quiz_json LIKE '%tata_surya.png%'"
         ).fetchone()[0]
-        if has_varied >= 10:
+        if has_matched_img >= 1:
             return
 
         samples = [
@@ -323,20 +322,21 @@ def seed_sample_quizzes():
             ("IPS", "SD", "Kegiatan Ekonomi: Produksi, Distribusi & Konsumsi", "ips_sd_ekonomi.pdf", "Mudah", "Contoh pekerjaan yang menghasilkan barang dan jasa di lingkungan sekitar."),
         ]
 
-        sample_imgs = [
-            "/static/sample_images/topologi_star.png",
-            "/static/sample_images/alur_switch_router.png",
-            "/static/sample_images/tcp_handshake.png",
-        ]
-
         for idx, (subj, grade, title, src, diff, desc) in enumerate(extra_catalog, start=5):
             qid = f"seed-{idx:03d}"
-            # Vary question counts (2, 3, 4, 5, 6, 8, 10) and modes across quizzes
             count_choices = [4, 5, 6, 8, 3, 5, 10, 4]
             q_count = count_choices[idx % len(count_choices)]
             mode_choices = ["pilihan_ganda", "campuran", "benar_salah", "esai", "campuran", "pilihan_ganda"]
             q_mode = mode_choices[idx % len(mode_choices)]
-            use_sample_img = (idx % 3 == 0) or ("Jaringan" in subj or "Cloud" in subj)
+
+            # Match image strictly to the actual subject!
+            matched_img = None
+            if "Tata Surya" in title:
+                matched_img = "/static/sample_images/tata_surya.png"
+            elif "Gerbang Logika" in title:
+                matched_img = "/static/sample_images/gerbang_logika.png"
+            elif "Jaringan" in subj or "Cloud" in subj:
+                matched_img = "/static/sample_images/alur_switch_router.png"
 
             daftar_soal = []
             for n in range(1, q_count + 1):
@@ -345,7 +345,7 @@ def seed_sample_quizzes():
                 else:
                     t = q_mode
 
-                img_url = sample_imgs[(idx + n) % len(sample_imgs)] if (use_sample_img and n == 1 and t != "esai") else None
+                img_url = matched_img if (matched_img and n == 1 and t != "esai") else None
 
                 if t == "pilihan_ganda":
                     daftar_soal.append({
@@ -460,7 +460,7 @@ def get_published_quiz(quiz_id: str):
         }
 
 
-def list_published_quizzes(limit: int = 50):
+def list_published_quizzes(limit: int = 500):
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row

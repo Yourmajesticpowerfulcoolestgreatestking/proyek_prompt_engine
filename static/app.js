@@ -324,18 +324,22 @@ generateBtn.addEventListener("click", async () => {
 
 function updateScore() {
   if (!latestQuizData) return;
-  const gradable = latestQuizData.quiz.daftar_soal.filter((s) => s.tipe !== "esai");
-  if (gradable.length === 0) {
+  const list = latestQuizData.quiz.daftar_soal || [];
+  if (list.length === 0) {
     scoreBadge.classList.add("hidden");
     return;
   }
   scoreBadge.classList.remove("hidden");
 
-  let correctCount = 0;
-  gradable.forEach((s) => {
-    if (userAnswers[s.no] === s.kunci_jawaban) correctCount++;
+  let totalScore = 0;
+  list.forEach((s) => {
+    if (s.tipe === "esai") {
+      if (userAnswers[s.no] && userAnswers[s.no].sesuai) totalScore += 1;
+    } else if (userAnswers[s.no] === s.kunci_jawaban) {
+      totalScore += 1;
+    }
   });
-  const percent = Math.round((correctCount / gradable.length) * 100);
+  const percent = Math.round((totalScore / list.length) * 100);
   scoreBadge.textContent = `Skor: ${percent}%`;
 }
 
@@ -404,7 +408,16 @@ function renderAll(data) {
       : "";
 
     let answerAreaHtml = "";
-    if (soal.tipe !== "esai") {
+    if (soal.tipe === "esai") {
+      answerAreaHtml = `
+        <div class="essay-wrap">
+          <textarea class="essay-input" placeholder="Ketik jawabanmu di sini..."></textarea>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary check-essay-btn">Cek Jawaban Esai</button>
+            <span class="essay-feedback" style="font-size:12.5px;font-weight:600;"></span>
+          </div>
+        </div>`;
+    } else {
       const entries = Object.entries(soal.opsi || {});
       const hasImageOptions = entries.some(([, v]) => typeof v === "object" && v !== null && v.image_url);
       const listClass = hasImageOptions ? "options-list options-image-grid" : "options-list";
@@ -423,11 +436,11 @@ function renderAll(data) {
               ${val.image_url ? `<img src="${val.image_url}" alt="Opsi ${key}" />` : ""}
             </button>`;
           }
+          const labelHtml = (soal.tipe === "benar_salah" || key === val)
+            ? `<span>${val}</span>`
+            : `<span class="option-key">${key}.</span><span>${val}</span>`;
           return `<button class="option-btn" data-key="${key}">
-            <div class="option-content">
-              <span class="option-key">${key}.</span>
-              <span>${val}</span>
-            </div>
+            <div class="option-content">${labelHtml}</div>
             <span class="option-status-icon"></span>
           </button>`;
         })
@@ -470,6 +483,44 @@ function renderAll(data) {
         revealCardKey(card, soal, true);
       });
     });
+
+    const checkEssayBtn = card.querySelector(".check-essay-btn");
+    if (checkEssayBtn) {
+      checkEssayBtn.addEventListener("click", async () => {
+        const ta = card.querySelector(".essay-input");
+        const fb = card.querySelector(".essay-feedback");
+        const ans = (ta.value || "").trim();
+        if (!ans) {
+          fb.style.color = "#b91c1c";
+          fb.textContent = "Silakan isi jawaban terlebih dahulu.";
+          return;
+        }
+        checkEssayBtn.disabled = true;
+        fb.style.color = "#64748b";
+        fb.textContent = "Memeriksa...";
+        try {
+          const res = await fetch("/api/check-essay", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              pertanyaan: soal.pertanyaan,
+              kunci_jawaban: soal.kunci_jawaban,
+              jawaban_user: ans,
+            }),
+          });
+          const result = await res.json();
+          userAnswers[soal.no] = result;
+          fb.style.color = result.sesuai ? "#15803d" : "#b91c1c";
+          fb.textContent = `${result.sesuai ? "✓ Sesuai" : "✕ Kurang tepat"} (${result.skor}%) — ${result.umpan_balik}`;
+          updateScore();
+        } catch (e) {
+          fb.style.color = "#b91c1c";
+          fb.textContent = "Gagal memeriksa jawaban.";
+        } finally {
+          checkEssayBtn.disabled = false;
+        }
+      });
+    }
 
     quizList.appendChild(card);
   });

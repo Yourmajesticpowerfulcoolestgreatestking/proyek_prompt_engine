@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=10" />
+  <link rel="stylesheet" href="/static/style.css?v=11" />
 </head>
 <body>
   <header class="topbar">
@@ -157,8 +157,9 @@
     </div>
   </div>
 
-  <script src="/static/subjects.js?v=10"></script>
+  <script src="/static/subjects.js?v=11"></script>
   <script>
+    const FILTER_STORAGE_KEY = "eduquiz_home_filters_v1";
     const searchInput = document.getElementById("searchArchive");
     const openFilterModalBtn = document.getElementById("openFilterModalBtn");
     const closeFilterModalBtn = document.getElementById("closeFilterModalBtn");
@@ -202,7 +203,33 @@
       if (e.target === filterModalBackdrop) filterModalBackdrop.classList.add("hidden");
     });
 
+    function saveFiltersState() {
+      try {
+        sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({
+          search: searchInput ? searchInput.value : "",
+          grade: filterGrade.value,
+          subject: filterSubject.value,
+          type: filterType.value,
+          hasImages: filterHasImages.checked,
+        }));
+      } catch (e) {}
+    }
+
+    function restoreFiltersState() {
+      try {
+        const raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (searchInput && typeof st.search === "string") searchInput.value = st.search;
+        if (st.grade) filterGrade.value = st.grade;
+        if (st.subject) filterSubject.value = st.subject;
+        if (st.type) filterType.value = st.type;
+        if (typeof st.hasImages === "boolean") filterHasImages.checked = st.hasImages;
+      } catch (e) {}
+    }
+
     function applyFilters() {
+      saveFiltersState();
       const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
       const gRaw = filterGrade.value.trim();
       const sRaw = filterSubject.value.trim();
@@ -228,12 +255,16 @@
       });
     }
 
+    restoreFiltersState();
+    applyFilters();
+
     if (searchInput) searchInput.addEventListener("input", applyFilters);
     applyFilterBtn.addEventListener("click", () => {
       applyFilters();
       filterModalBackdrop.classList.add("hidden");
     });
     resetFilterBtn.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
       filterGrade.value = "Semua Jenjang / Kelas";
       filterSubject.value = "Semua Pelajaran";
       filterType.value = "all";

@@ -79,11 +79,18 @@ def _build_prompt(
         else:
             placement_rule = "Letakkan `image_url` pada pertanyaan utama, sedangkan opsi A-D berupa teks biasa."
 
+    pg_cnt = max(1, num_questions // 3)
+    bs_cnt = max(1, num_questions // 3)
+    es_cnt = max(1, num_questions - pg_cnt - bs_cnt)
     qtype_rule = {
         "pilihan_ganda": "Semua soal bertipe `pilihan_ganda` dengan 4 opsi (A, B, C, D) yang unik dan tidak duplikat.",
         "benar_salah": "Semua soal bertipe `benar_salah` dengan opsi `{\"Benar\": \"Benar\", \"Salah\": \"Salah\"}` dan `kunci_jawaban` bernilai `\"Benar\"` atau `\"Salah\"`.",
         "esai": "Semua soal bertipe `esai` (uraian singkat) dengan `opsi`: `null` dan `kunci_jawaban` berisi poin-poin jawaban benar.",
-        "campuran": "Kombinasikan tipe `pilihan_ganda`, `benar_salah`, dan `esai` secara bervariasi.",
+        "campuran": (
+            f"WAJIB membagi tipe soal secara MERATA dan SEIMBANG: sekitar {pg_cnt} soal `pilihan_ganda`, "
+            f"{bs_cnt} soal `benar_salah`, dan {es_cnt} soal `esai`! Dilarang didominasi oleh satu tipe saja. "
+            f"Acak urutan kemunculannya agar tidak mengelompok."
+        ),
     }.get(question_type, "Semua soal bertipe `pilihan_ganda`.")
 
     image_focus_desc = {
@@ -480,3 +487,62 @@ def generate_demo_quiz(
         "total_soal": len(daftar_soal),
         "daftar_soal": daftar_soal,
     }
+
+
+def check_essay_semantic(question: str, reference_key: str, user_answer: str, api_key: str = "", model: str = "gemini-3.5-flash-lite") -> dict:
+    """
+    Evaluate an essay answer by meaning/core concept (not exact word match).
+    Uses Gemini AI when api_key is available, with a smart keyword-overlap fallback.
+    """
+    ans_clean = (user_answer or "").strip()
+    if not ans_clean:
+        return {"sesuai": False, "skor": 0, "umpan_balik": "Jawaban masih kosong."}
+
+    if api_key:
+        prompt = f"""Bandingkan jawaban siswa dengan kunci jawaban berdasarkan MAKNA dan INTI KONSEPnya (tidak harus sama persis kata-katanya; jika intinya sama atau mirip walaupun kalimat berbeda, anggap BENAR/SESUAI).
+
+Pertanyaan: {question}
+Kunci Jawaban Acuan: {reference_key}
+Jawaban Siswa: {ans_clean}
+
+Keluarlah HANYA dalam JSON valid:
+{{
+  "sesuai": true atau false,
+  "skor": angka 0-100,
+  "umpan_balik": "Penjelasan singkat 1 kalimat dalam bahasa Indonesia"
+}}"""
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        }
+        try:
+            resp = requests.post(url, json=payload, timeout=20)
+            if resp.status_code == 200:
+                raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                res = _extract_json_from_text(raw)
+                return {
+                    "sesuai": bool(res.get("sesuai", False)),
+                    "skor": int(res.get("skor", 0)),
+                    "umpan_balik": str(res.get("umpan_balik", "")).strip() or "Sudah diperiksa oleh AI.",
+                }
+        except Exception:
+            pass
+
+    # Fallback: semantic keyword & fuzzy similarity check
+    stopwords = {"yang", "dan", "di", "ke", "dari", "untuk", "dengan", "pada", "adalah", "yaitu", "atau", "sebagai", "dalam", "agar", "dapat", "ini", "itu", "oleh"}
+    ref_tokens = {w for w in re.findall(r"[a-z0-9]+", reference_key.lower()) if len(w) > 2 and w not in stopwords}
+    ans_tokens = {w for w in re.findall(r"[a-z0-9]+", ans_clean.lower()) if len(w) > 2 and w not in stopwords}
+
+    if not ref_tokens:
+        return {"sesuai": True, "skor": 80, "umpan_balik": "Jawaban tercatat."}
+
+    overlap = len(ref_tokens & ans_tokens) / len(ref_tokens)
+    score = min(100, int(round(overlap * 130)))
+    is_ok = score >= 50 or overlap >= 0.4
+    feedback = (
+        "Inti jawaban sudah sesuai dengan konsep kunci."
+        if is_ok
+        else "Inti jawaban belum mencakup poin utama kunci jawaban."
+    )
+    return {"sesuai": is_ok, "skor": score, "umpan_balik": feedback}

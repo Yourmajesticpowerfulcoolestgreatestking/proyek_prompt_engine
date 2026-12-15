@@ -1,4 +1,5 @@
 from difflib import SequenceMatcher
+import random
 import re
 
 
@@ -145,11 +146,17 @@ def validate_and_clean_quiz(quiz_json: dict, extracted: dict, image_mode: str = 
 
     # Enforce mixed image/text balance when image_mode == "auto" and total >= 3
     if image_mode == "auto" and len(cleaned_questions) >= 3:
-        max_img_allowed = max(1, round(len(cleaned_questions) * 0.6))
+        max_img_allowed = max(1, round(len(cleaned_questions) * 0.55))
         img_indices = [idx for idx, item in enumerate(cleaned_questions) if item.get("image_url")]
         if len(img_indices) > max_img_allowed:
             for idx in img_indices[max_img_allowed:]:
                 cleaned_questions[idx]["image_url"] = None
+
+    # Shuffle order so image questions, essay, true/false, and multiple choice are evenly mixed
+    if len(cleaned_questions) > 1:
+        random.shuffle(cleaned_questions)
+        for idx, item in enumerate(cleaned_questions, start=1):
+            item["no"] = idx
 
     cleaned_quiz = {
         "judul_materi": str(quiz_json.get("judul_materi", extracted.get("filename", "Kuis Materi"))).strip(),
