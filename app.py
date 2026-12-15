@@ -156,7 +156,7 @@ def api_generate():
     except Exception as exc:
         return jsonify({"error": str(exc)}), 502
 
-    quiz_json, quality_report = validate_and_clean_quiz(raw_quiz, extracted)
+    quiz_json, quality_report = validate_and_clean_quiz(raw_quiz, extracted, image_mode=image_mode)
     if custom_title:
         quiz_json["judul_materi"] = custom_title
     if custom_desc:

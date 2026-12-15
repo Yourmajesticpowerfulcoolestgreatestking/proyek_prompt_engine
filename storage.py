@@ -34,10 +34,13 @@ def init_db():
 
 
 def seed_sample_quizzes():
-    """Populate 50+ sample quizzes (minimum 2 per subject) if the database has fewer than 15 quizzes."""
+    """Populate 50+ varied sample quizzes (minimum 2 per subject) with mixed counts, types, and images."""
     with sqlite3.connect(DB_PATH) as conn:
-        count = conn.execute("SELECT COUNT(*) FROM published_quizzes").fetchone()[0]
-        if count >= 15:
+        # Refresh seed-* items if they still have the old uniform 3-question structure
+        has_varied = conn.execute(
+            "SELECT COUNT(*) FROM published_quizzes WHERE id LIKE 'seed-%' AND total_questions > 3"
+        ).fetchone()[0]
+        if has_varied >= 10:
             return
 
         samples = [
@@ -320,8 +323,78 @@ def seed_sample_quizzes():
             ("IPS", "SD", "Kegiatan Ekonomi: Produksi, Distribusi & Konsumsi", "ips_sd_ekonomi.pdf", "Mudah", "Contoh pekerjaan yang menghasilkan barang dan jasa di lingkungan sekitar."),
         ]
 
+        sample_imgs = [
+            "/static/sample_images/topologi_star.png",
+            "/static/sample_images/alur_switch_router.png",
+            "/static/sample_images/tcp_handshake.png",
+        ]
+
         for idx, (subj, grade, title, src, diff, desc) in enumerate(extra_catalog, start=5):
             qid = f"seed-{idx:03d}"
+            # Vary question counts (2, 3, 4, 5, 6, 8, 10) and modes across quizzes
+            count_choices = [4, 5, 6, 8, 3, 5, 10, 4]
+            q_count = count_choices[idx % len(count_choices)]
+            mode_choices = ["pilihan_ganda", "campuran", "benar_salah", "esai", "campuran", "pilihan_ganda"]
+            q_mode = mode_choices[idx % len(mode_choices)]
+            use_sample_img = (idx % 3 == 0) or ("Jaringan" in subj or "Cloud" in subj)
+
+            daftar_soal = []
+            for n in range(1, q_count + 1):
+                if q_mode == "campuran":
+                    t = ["pilihan_ganda", "benar_salah", "esai"][(n - 1) % 3]
+                else:
+                    t = q_mode
+
+                img_url = sample_imgs[(idx + n) % len(sample_imgs)] if (use_sample_img and n == 1 and t != "esai") else None
+
+                if t == "pilihan_ganda":
+                    daftar_soal.append({
+                        "no": n,
+                        "tipe": "pilihan_ganda",
+                        "pertanyaan": (
+                            f"Perhatikan diagram berikut terkait {title}. Komponen manakah yang berperan utama pada tahap ini?"
+                            if img_url
+                            else f"Pada topik {title} (poin {n}), manakah pernyataan yang paling tepat menggambarkan konsep inti {subj}?"
+                        ),
+                        "image_url": img_url,
+                        "sumber_halaman": (n % 4) + 1,
+                        "opsi": {
+                            "A": f"Prinsip utama dan mekanisme {subj} pada materi {title}",
+                            "B": "Pendekatan alternatif yang bertentangan dengan teori dasar",
+                            "C": "Komponen pelengkap yang tidak memengaruhi hasil utama",
+                            "D": "Asumsi umum di luar ruang lingkup pembahasan"
+                        },
+                        "kunci_jawaban": "A",
+                        "pembahasan": f"Sesuai pembahasan materi {title} pada {src}."
+                    })
+                elif t == "benar_salah":
+                    is_true = (n % 2 == 1)
+                    daftar_soal.append({
+                        "no": n,
+                        "tipe": "benar_salah",
+                        "pertanyaan": (
+                            f"Pemahaman yang tepat mengenai {title} diperlukan untuk menyelesaikan permasalahan praktis dalam {subj}."
+                            if is_true
+                            else f"Materi {title} sama sekali tidak memiliki keterkaitan dengan penerapan konsep {subj}."
+                        ),
+                        "image_url": img_url,
+                        "sumber_halaman": (n % 4) + 1,
+                        "opsi": {"Benar": "Benar", "Salah": "Salah"},
+                        "kunci_jawaban": "Benar" if is_true else "Salah",
+                        "pembahasan": f"Mengacu pada konsep dasar {title} dalam {src}."
+                    })
+                else:
+                    daftar_soal.append({
+                        "no": n,
+                        "tipe": "esai",
+                        "pertanyaan": f"Jelaskan secara ringkas konsep penting ke-{n} dari {title} beserta contoh penerapannya!",
+                        "image_url": None,
+                        "sumber_halaman": (n % 4) + 1,
+                        "opsi": None,
+                        "kunci_jawaban": desc,
+                        "pembahasan": f"Jawaban mencakup inti materi: {desc}"
+                    })
+
             quiz_obj = {
                 "judul_materi": title,
                 "sumber_file": src,
@@ -329,54 +402,18 @@ def seed_sample_quizzes():
                 "mata_pelajaran": subj,
                 "tingkat_kesulitan": diff,
                 "deskripsi": desc,
-                "total_soal": 3,
-                "daftar_soal": [
-                    {
-                        "no": 1,
-                        "tipe": "pilihan_ganda",
-                        "pertanyaan": f"Manakah konsep utama yang menjadi dasar pembahasan dalam topik {title}?",
-                        "image_url": None,
-                        "sumber_halaman": 1,
-                        "opsi": {
-                            "A": f"Prinsip inti dan penerapan {subj} sesuai materi {title}",
-                            "B": "Topik pengantar yang tidak berkaitan dengan capaian pembelajaran",
-                            "C": "Pengecualian khusus di luar ruang lingkup materi",
-                            "D": "Asumsi umum tanpa dasar teori"
-                        },
-                        "kunci_jawaban": "A",
-                        "pembahasan": f"Sesuai ringkasan materi pada {src} halaman 1."
-                    },
-                    {
-                        "no": 2,
-                        "tipe": "benar_salah",
-                        "pertanyaan": f"Pemahaman terhadap {title} membantu menyelesaikan studi kasus praktis di bidang {subj}.",
-                        "image_url": None,
-                        "sumber_halaman": 2,
-                        "opsi": {"Benar": "Benar", "Salah": "Salah"},
-                        "kunci_jawaban": "Benar",
-                        "pembahasan": f"Konsep pada {title} memang diterapkan langsung dalam studi kasus {subj}."
-                    },
-                    {
-                        "no": 3,
-                        "tipe": "esai",
-                        "pertanyaan": f"Jelaskan secara singkat inti materi dari {title} beserta satu contoh penerapannya!",
-                        "image_url": None,
-                        "sumber_halaman": 3,
-                        "opsi": None,
-                        "kunci_jawaban": desc,
-                        "pembahasan": f"Jawaban harus mencakup poin utama: {desc}"
-                    }
-                ]
+                "total_soal": len(daftar_soal),
+                "daftar_soal": daftar_soal,
             }
             minute = (idx * 3) % 60
             hour = 10 + (idx // 12)
             created = f"2026-12-14 {hour:02d}:{minute:02d}"
             conn.execute(
                 """
-                INSERT OR IGNORE INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
+                INSERT OR REPLACE INTO published_quizzes (id, title, source_file, total_questions, grade_level, subject, quiz_json, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (qid, title, src, 3, grade, subj, json.dumps(quiz_obj, ensure_ascii=False), created),
+                (qid, title, src, len(daftar_soal), grade, subj, json.dumps(quiz_obj, ensure_ascii=False), created),
             )
 
         conn.commit()

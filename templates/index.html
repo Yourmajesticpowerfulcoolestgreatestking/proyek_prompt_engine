@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=9" />
+  <link rel="stylesheet" href="/static/style.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -74,14 +74,20 @@
         <div class="form-grid-2">
           <div class="field">
             <label for="gradeLevel">Jenjang / Kelas</label>
-            <input type="text" id="gradeLevel" list="gradeDatalist" value="Mahasiswa" placeholder="Pilih atau ketik kelas..." />
-            <datalist id="gradeDatalist"></datalist>
+            <div class="combo-wrap">
+              <input type="text" id="gradeLevel" value="Mahasiswa" placeholder="Pilih atau ketik kelas..." />
+              <button type="button" class="combo-arrow-btn" id="gradeLevelBtn" aria-label="Tampilkan daftar kelas">▾</button>
+              <div class="combo-menu hidden" id="gradeLevelMenu"></div>
+            </div>
           </div>
 
           <div class="field">
             <label for="subjectSelect">Mata Pelajaran</label>
-            <input type="text" id="subjectSelect" list="subjectDatalist" value="Jaringan Komputer" placeholder="Pilih atau ketik pelajaran..." />
-            <datalist id="subjectDatalist"></datalist>
+            <div class="combo-wrap">
+              <input type="text" id="subjectSelect" value="Jaringan Komputer" placeholder="Pilih atau ketik pelajaran..." />
+              <button type="button" class="combo-arrow-btn" id="subjectSelectBtn" aria-label="Tampilkan daftar pelajaran">▾</button>
+              <div class="combo-menu hidden" id="subjectSelectMenu"></div>
+            </div>
           </div>
         </div>
 
@@ -233,16 +239,13 @@
             <div class="score-badge" id="scoreBadge">Skor: 0%</div>
             <button class="btn-ghost" id="toggleAllKeysBtn" type="button">Tampilkan Semua Kunci</button>
           </div>
-        </div>
 
-        <div class="publish-banner hidden" id="publishBanner">
-          <div>
-            <strong>✓ Kuis otomatis dipublikasikan ke Beranda!</strong>
-            <div class="publish-url" id="publishUrlText"></div>
-          </div>
-          <div class="publish-actions">
-            <button type="button" class="btn-secondary" id="copyPublishUrlBtn">Salin Link</button>
-            <a href="#" target="_blank" class="btn-secondary" id="openPublishUrlBtn" style="text-decoration:none;">Lihat Detail Kuis</a>
+          <div class="quiz-publish-strip hidden" id="publishBanner">
+            <span class="publish-pill-ok">✓ Tersimpan di Beranda</span>
+            <div class="publish-actions">
+              <button type="button" class="btn-secondary" id="copyPublishUrlBtn" style="padding:5px 10px;font-size:12px;">Salin Link</button>
+              <a href="#" target="_blank" class="btn-secondary" id="openPublishUrlBtn" style="text-decoration:none;padding:5px 10px;font-size:12px;">Buka Detail</a>
+            </div>
           </div>
         </div>
 
@@ -283,7 +286,7 @@
     </div>
   </aside>
 
-  <script src="/static/subjects.js?v=9"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/subjects.js?v=10"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

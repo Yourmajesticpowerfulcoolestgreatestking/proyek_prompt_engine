@@ -7,9 +7,11 @@ const fileNameLabel = document.getElementById("fileNameLabel");
 const quizTitleInput = document.getElementById("quizTitleInput");
 const quizDescInput = document.getElementById("quizDescInput");
 const gradeLevelInput = document.getElementById("gradeLevel");
-const gradeDatalist = document.getElementById("gradeDatalist");
+const gradeLevelBtn = document.getElementById("gradeLevelBtn");
+const gradeLevelMenu = document.getElementById("gradeLevelMenu");
 const subjectInput = document.getElementById("subjectSelect");
-const subjectDatalist = document.getElementById("subjectDatalist");
+const subjectSelectBtn = document.getElementById("subjectSelectBtn");
+const subjectSelectMenu = document.getElementById("subjectSelectMenu");
 
 const numQuestionsSelect = document.getElementById("numQuestions");
 const difficultySelect = document.getElementById("difficulty");
@@ -44,9 +46,9 @@ const quizList = document.getElementById("quizList");
 const exportToggleBtn = document.getElementById("exportToggleBtn");
 const exportMenu = document.getElementById("exportMenu");
 const publishBanner = document.getElementById("publishBanner");
-const publishUrlText = document.getElementById("publishUrlText");
 const copyPublishUrlBtn = document.getElementById("copyPublishUrlBtn");
 const openPublishUrlBtn = document.getElementById("openPublishUrlBtn");
+let latestPublishUrl = "";
 
 // Drawer Elements
 const menuToggleBtn = document.getElementById("menuToggleBtn");
@@ -192,16 +194,21 @@ questionTypeSelect.addEventListener("change", syncImageControls);
 imageCountSlider.addEventListener("input", syncImageControls);
 syncImageControls();
 
-populateGradeDatalist(gradeDatalist, false);
+attachComboBox(
+  gradeLevelInput,
+  gradeLevelBtn,
+  gradeLevelMenu,
+  () => GRADE_LEVELS,
+  null
+);
 
-function syncSubjectsByGrade() {
-  const grade = gradeLevelInput.value.trim() || "Mahasiswa";
-  populateSubjectDatalist(subjectDatalist, grade, false);
-}
-
-gradeLevelInput.addEventListener("input", syncSubjectsByGrade);
-gradeLevelInput.addEventListener("change", syncSubjectsByGrade);
-syncSubjectsByGrade();
+attachComboBox(
+  subjectInput,
+  subjectSelectBtn,
+  subjectSelectMenu,
+  () => getSubjectsForGrade(gradeLevelInput.value.trim() || "Mahasiswa"),
+  null
+);
 
 // Drag & Drop File or Folder
 const ALLOWED_EXTS = [".pdf", ".pptx", ".ppt", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
@@ -374,10 +381,11 @@ function renderAll(data) {
   quizMeta.textContent = `${quiz.daftar_soal.length} Soal • ${gradeTxt} • ${subjTxt} • Sumber: ${meta.filename}`;
 
   if (published && published.full_url) {
-    publishUrlText.textContent = published.full_url;
+    latestPublishUrl = published.full_url;
     openPublishUrlBtn.href = published.url;
     publishBanner.classList.remove("hidden");
   } else {
+    latestPublishUrl = "";
     publishBanner.classList.add("hidden");
   }
 
@@ -501,7 +509,7 @@ toggleAllKeysBtn.addEventListener("click", () => {
 });
 
 copyPublishUrlBtn.addEventListener("click", async () => {
-  const url = publishUrlText.textContent.trim();
+  const url = latestPublishUrl.trim();
   if (!url) return;
   await navigator.clipboard.writeText(url);
   copyPublishUrlBtn.textContent = "Tersalin!";

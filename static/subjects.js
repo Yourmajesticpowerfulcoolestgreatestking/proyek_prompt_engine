@@ -210,3 +210,52 @@ function populateGradeDatalist(datalistEl, includeAllOption = false) {
     datalistEl.appendChild(opt);
   });
 }
+
+function attachComboBox(inputEl, toggleBtn, menuEl, getItemsFn, onSelectFn) {
+  function renderItems(filterText = "") {
+    const items = getItemsFn() || [];
+    const q = filterText.trim().toLowerCase();
+    const filtered = q ? items.filter(it => it.toLowerCase().includes(q)) : items;
+    const listToShow = filtered.length > 0 ? filtered : items;
+
+    menuEl.innerHTML = "";
+    listToShow.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "combo-item";
+      btn.textContent = item;
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        inputEl.value = item;
+        menuEl.classList.add("hidden");
+        if (onSelectFn) onSelectFn(item);
+      });
+      menuEl.appendChild(btn);
+    });
+  }
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = menuEl.classList.contains("hidden");
+    document.querySelectorAll(".combo-menu").forEach(m => m.classList.add("hidden"));
+    if (isHidden) {
+      renderItems("");
+      menuEl.classList.remove("hidden");
+      inputEl.focus();
+    }
+  });
+
+  inputEl.addEventListener("input", () => {
+    renderItems(inputEl.value);
+    menuEl.classList.remove("hidden");
+    if (onSelectFn) onSelectFn(inputEl.value);
+  });
+
+  inputEl.addEventListener("blur", () => {
+    setTimeout(() => menuEl.classList.add("hidden"), 150);
+  });
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".combo-menu").forEach(m => m.classList.add("hidden"));
+});

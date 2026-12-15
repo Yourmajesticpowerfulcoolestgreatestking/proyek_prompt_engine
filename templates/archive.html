@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=9" />
+  <link rel="stylesheet" href="/static/style.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -79,14 +79,6 @@
             {% set grade_cls = 'tag-grade-umum' %}
           {% endif %}
 
-          {% set subj_palette = ['tag-p0','tag-p1','tag-p2','tag-p3','tag-p4','tag-p5','tag-p6','tag-p7'] %}
-          {% set subj_idx = (q.subject|length + (q.subject[:1]|lower|default('a'))|length) % 8 %}
-          {% set subj_hash = namespace(val=0) %}
-          {% for ch in q.subject|lower %}
-            {% set subj_hash.val = subj_hash.val + loop.index * 7 + (ch == 'a')|int + (ch == 'i')|int * 2 + (ch == 'u')|int * 3 + (ch == 'e')|int * 4 + (ch == 'o')|int * 5 + (ch == 'k')|int * 6 + (ch == 'm')|int * 7 %}
-          {% endfor %}
-          {% set subj_cls = subj_palette[subj_hash.val % 8] %}
-
           <a href="/quiz/{{ q.id }}" class="archive-card"
              data-search="{{ (q.title + ' ' + q.grade_level + ' ' + q.subject)|lower }}"
              data-type="{{ q.type_label }}"
@@ -95,7 +87,7 @@
              data-images="{{ 'true' if q.has_images else 'false' }}">
             <div class="card-meta-tags">
               <span class="meta-tag {{ grade_cls }}">{{ q.grade_level }}</span>
-              <span class="meta-tag {{ subj_cls }}">{{ q.subject }}</span>
+              <span class="meta-tag {{ grade_cls }}">{{ q.subject }}</span>
             </div>
             <h3>{{ q.title }}</h3>
             <div class="card-bottom-info">
@@ -126,14 +118,20 @@
       <div class="modal-body">
         <div class="field">
           <label for="filterGrade">Jenjang / Kelas</label>
-          <input type="text" id="filterGrade" list="filterGradeList" value="Semua Jenjang / Kelas" placeholder="Pilih atau ketik kelas..." />
-          <datalist id="filterGradeList"></datalist>
+          <div class="combo-wrap">
+            <input type="text" id="filterGrade" value="Semua Jenjang / Kelas" placeholder="Pilih atau ketik kelas..." />
+            <button type="button" class="combo-arrow-btn" id="filterGradeBtn" aria-label="Tampilkan daftar kelas">▾</button>
+            <div class="combo-menu hidden" id="filterGradeMenu"></div>
+          </div>
         </div>
 
         <div class="field">
           <label for="filterSubject">Mata Pelajaran</label>
-          <input type="text" id="filterSubject" list="filterSubjectList" value="Semua Pelajaran" placeholder="Pilih atau ketik pelajaran..." />
-          <datalist id="filterSubjectList"></datalist>
+          <div class="combo-wrap">
+            <input type="text" id="filterSubject" value="Semua Pelajaran" placeholder="Pilih atau ketik pelajaran..." />
+            <button type="button" class="combo-arrow-btn" id="filterSubjectBtn" aria-label="Tampilkan daftar pelajaran">▾</button>
+            <div class="combo-menu hidden" id="filterSubjectMenu"></div>
+          </div>
         </div>
 
         <div class="field">
@@ -159,7 +157,7 @@
     </div>
   </div>
 
-  <script src="/static/subjects.js?v=9"></script>
+  <script src="/static/subjects.js?v=10"></script>
   <script>
     const searchInput = document.getElementById("searchArchive");
     const openFilterModalBtn = document.getElementById("openFilterModalBtn");
@@ -168,24 +166,35 @@
     const filterBtnLabel = document.getElementById("filterBtnLabel");
 
     const filterGrade = document.getElementById("filterGrade");
-    const filterGradeList = document.getElementById("filterGradeList");
+    const filterGradeBtn = document.getElementById("filterGradeBtn");
+    const filterGradeMenu = document.getElementById("filterGradeMenu");
     const filterSubject = document.getElementById("filterSubject");
-    const filterSubjectList = document.getElementById("filterSubjectList");
+    const filterSubjectBtn = document.getElementById("filterSubjectBtn");
+    const filterSubjectMenu = document.getElementById("filterSubjectMenu");
     const filterType = document.getElementById("filterType");
     const filterHasImages = document.getElementById("filterHasImages");
     const applyFilterBtn = document.getElementById("applyFilterBtn");
     const resetFilterBtn = document.getElementById("resetFilterBtn");
 
-    populateGradeDatalist(filterGradeList, true);
+    attachComboBox(
+      filterGrade,
+      filterGradeBtn,
+      filterGradeMenu,
+      () => ["Semua Jenjang / Kelas", ...GRADE_LEVELS],
+      null
+    );
 
-    function syncFilterSubjects() {
-      const gVal = filterGrade.value.trim();
-      const normalized = (!gVal || gVal.toLowerCase().startsWith("semua")) ? "all" : gVal;
-      populateSubjectDatalist(filterSubjectList, normalized, true);
-    }
-    filterGrade.addEventListener("input", syncFilterSubjects);
-    filterGrade.addEventListener("change", syncFilterSubjects);
-    syncFilterSubjects();
+    attachComboBox(
+      filterSubject,
+      filterSubjectBtn,
+      filterSubjectMenu,
+      () => {
+        const gVal = filterGrade.value.trim();
+        const normalized = (!gVal || gVal.toLowerCase().startsWith("semua")) ? "all" : gVal;
+        return ["Semua Pelajaran", ...getSubjectsForGrade(normalized)];
+      },
+      null
+    );
 
     openFilterModalBtn.addEventListener("click", () => filterModalBackdrop.classList.remove("hidden"));
     closeFilterModalBtn.addEventListener("click", () => filterModalBackdrop.classList.add("hidden"));
@@ -227,7 +236,6 @@
     resetFilterBtn.addEventListener("click", () => {
       filterGrade.value = "Semua Jenjang / Kelas";
       filterSubject.value = "Semua Pelajaran";
-      syncFilterSubjects();
       filterType.value = "all";
       filterHasImages.checked = false;
       applyFilters();

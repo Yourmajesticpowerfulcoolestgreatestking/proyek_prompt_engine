@@ -15,7 +15,7 @@ def _is_similar(a: str, b: str, threshold: float = 0.86) -> bool:
     return SequenceMatcher(None, na, nb).ratio() >= threshold
 
 
-def validate_and_clean_quiz(quiz_json: dict, extracted: dict) -> tuple[dict, dict]:
+def validate_and_clean_quiz(quiz_json: dict, extracted: dict, image_mode: str = "auto") -> tuple[dict, dict]:
     """
     Validate AI/Demo quiz output:
     1. Remove duplicate or near-duplicate questions.
@@ -142,6 +142,14 @@ def validate_and_clean_quiz(quiz_json: dict, extracted: dict) -> tuple[dict, dic
             "kunci_jawaban": kunci,
             "pembahasan": pembahasan,
         })
+
+    # Enforce mixed image/text balance when image_mode == "auto" and total >= 3
+    if image_mode == "auto" and len(cleaned_questions) >= 3:
+        max_img_allowed = max(1, round(len(cleaned_questions) * 0.6))
+        img_indices = [idx for idx, item in enumerate(cleaned_questions) if item.get("image_url")]
+        if len(img_indices) > max_img_allowed:
+            for idx in img_indices[max_img_allowed:]:
+                cleaned_questions[idx]["image_url"] = None
 
     cleaned_quiz = {
         "judul_materi": str(quiz_json.get("judul_materi", extracted.get("filename", "Kuis Materi"))).strip(),
