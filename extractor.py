@@ -1,6 +1,9 @@
 import os
 import io
 import re
+import shutil
+import subprocess
+import tempfile
 import uuid
 import hashlib
 import zipfile
@@ -294,6 +297,75 @@ def extract_from_image(filename: str, file_bytes: bytes, output_dir: str, base_u
     return pages, images
 
 
+def extract_from_ppt(file_bytes: bytes, output_dir: str, base_url: str, seen_hashes: set = None):
+    """Convert legacy .ppt (97-2003) to .pptx via PowerPoint COM (Windows) or LibreOffice, then extract."""
+    if seen_hashes is None:
+        seen_hashes = set()
+
+    tmp_dir = tempfile.mkdtemp(prefix="eduquiz_ppt_")
+    try:
+        ppt_path = os.path.join(tmp_dir, "input.ppt")
+        pptx_path = os.path.join(tmp_dir, "converted.pptx")
+        with open(ppt_path, "wb") as f:
+            f.write(file_bytes)
+
+        converted = False
+        # 1. Try Microsoft PowerPoint COM on Windows
+        try:
+            import pythoncom
+            import win32com.client
+
+            pythoncom.CoInitialize()
+            pp = None
+            pres = None
+            try:
+                pp = win32com.client.DispatchEx("PowerPoint.Application")
+                pres = pp.Presentations.Open(ppt_path, WithWindow=False)
+                pres.SaveAs(pptx_path, 24)  # 24 = ppSaveAsOpenXMLPresentation
+                converted = os.path.exists(pptx_path)
+            finally:
+                if pres is not None:
+                    try:
+                        pres.Close()
+                    except Exception:
+                        pass
+                if pp is not None:
+                    try:
+                        pp.Quit()
+                    except Exception:
+                        pass
+                pythoncom.CoUninitialize()
+        except Exception:
+            converted = False
+
+        # 2. Fallback: LibreOffice headless (if installed)
+        if not converted:
+            try:
+                subprocess.run(
+                    ["soffice", "--headless", "--convert-to", "pptx", "--outdir", tmp_dir, ppt_path],
+                    check=True,
+                    capture_output=True,
+                    timeout=45,
+                )
+                lo_out = os.path.join(tmp_dir, "input.pptx")
+                if os.path.exists(lo_out):
+                    pptx_path = lo_out
+                    converted = True
+            except Exception:
+                converted = False
+
+        if not converted or not os.path.exists(pptx_path):
+            raise ValueError(
+                "Gagal membaca file .ppt lama. Pastikan Microsoft PowerPoint terpasang atau simpan ulang menjadi .pptx / .pdf."
+            )
+
+        with open(pptx_path, "rb") as f:
+            pptx_bytes = f.read()
+        return extract_from_pptx(pptx_bytes, output_dir, base_url, seen_hashes)
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
 def _extract_single(filename: str, file_bytes: bytes, output_dir: str, base_url: str, seen_hashes: set):
     ext = os.path.splitext(filename)[1].lower()
     if ext == ".pdf":
@@ -301,7 +373,7 @@ def _extract_single(filename: str, file_bytes: bytes, output_dir: str, base_url:
     if ext == ".pptx":
         return extract_from_pptx(file_bytes, output_dir, base_url, seen_hashes)
     if ext == ".ppt":
-        raise ValueError(f"File '{os.path.basename(filename)}' berformat .ppt lama. Silakan simpan ulang (Save As) menjadi .pptx atau .pdf terlebih dahulu.")
+        return extract_from_ppt(file_bytes, output_dir, base_url, seen_hashes)
     if ext == ".docx":
         return extract_from_docx(file_bytes, output_dir, base_url, seen_hashes)
     if ext in (".png", ".jpg", ".jpeg"):
@@ -339,7 +411,7 @@ def extract_batch(items: list[tuple[str, bytes]], static_root: str, host_url: st
                         if not inner_name or inner_name.startswith("."):
                             continue
                         inner_ext = os.path.splitext(inner_name)[1].lower()
-                        if inner_ext in (".pdf", ".pptx", ".docx", ".png", ".jpg", ".jpeg"):
+                        if inner_ext in (".pdf", ".pptx", ".ppt", ".docx", ".png", ".jpg", ".jpeg"):
                             expanded_items.append((inner_name, zf.read(info.filename)))
             except Exception as exc:
                 raise ValueError(f"Gagal membuka file ZIP '{fname}': {exc}") from exc

@@ -279,6 +279,34 @@
       font-size: 13.5px;
     }
     .key-btn { width: auto; margin-top: 12px; padding: 7px 13px; font-size: 12.5px; }
+    .export-wrap { position: relative; width: 100%; }
+    .export-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .export-menu button {
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .export-menu button:hover { background: var(--soft); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -336,6 +364,16 @@
             <div class="score-pill hidden" id="scoreEl">Skor: 0%</div>
             <button class="btn-primary" id="startPlayBtn" type="button">Kerjakan Kuis</button>
             <button class="btn hidden" id="backDetailBtn" type="button">Kembali ke Detail</button>
+            <div class="export-wrap" id="exportWrap">
+              <button class="btn" id="exportToggleBtn" type="button">Unduh Soal ▾</button>
+              <div class="export-menu hidden" id="exportMenu">
+                <button type="button" data-fmt="html">HTML Interaktif (.html)</button>
+                <button type="button" data-fmt="docx">Dokumen Word (.docx)</button>
+                <button type="button" data-fmt="pdf">Dokumen PDF (.pdf)</button>
+                <button type="button" data-fmt="csv">Excel / Kahoot (.csv)</button>
+                <button type="button" data-fmt="json">Output JSON (.json)</button>
+              </div>
+            </div>
             <button class="btn" id="toggleAllBtn" type="button">Tampilkan Semua Kunci</button>
             <button class="btn hidden" id="resetBtn" type="button">Ulangi</button>
           </div>
@@ -574,6 +612,57 @@
     });
 
     resetBtn.addEventListener("click", render);
+
+    // Export Dropdown on Detail Quiz Page
+    const exportWrap = document.getElementById("exportWrap");
+    const exportToggleBtn = document.getElementById("exportToggleBtn");
+    const exportMenu = document.getElementById("exportMenu");
+
+    if (window.location.protocol === "file:") {
+      exportMenu.querySelectorAll("button:not([data-fmt='json'])").forEach(b => b.classList.add("hidden"));
+    }
+
+    exportToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      exportMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => exportMenu.classList.add("hidden"));
+
+    exportMenu.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        exportMenu.classList.add("hidden");
+        const fmt = btn.dataset.fmt;
+        const baseName = (QUIZ_DATA.sumber_file || "kuis").replace(/\.[^.]+$/, "");
+        if (fmt === "json") {
+          const blob = new Blob([JSON.stringify(QUIZ_DATA, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `kuis_${baseName}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          return;
+        }
+        try {
+          const res = await fetch(`/api/export/${fmt}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ quiz: QUIZ_DATA }),
+          });
+          if (!res.ok) throw new Error("Gagal mengunduh soal.");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `soal_${baseName}.${fmt}`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+
     render();
   </script>
 </body>

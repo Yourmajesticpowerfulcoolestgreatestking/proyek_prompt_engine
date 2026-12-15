@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <link rel="stylesheet" href="/static/style.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -126,23 +126,14 @@
       <div class="modal-body">
         <div class="field">
           <label for="filterGrade">Jenjang / Kelas</label>
-          <select id="filterGrade">
-            <option value="all" selected>Semua Jenjang / Kelas</option>
-            <option value="SD">SD</option>
-            <option value="SMP Kelas 7">SMP Kelas 7</option>
-            <option value="SMP Kelas 8">SMP Kelas 8</option>
-            <option value="SMP Kelas 9">SMP Kelas 9</option>
-            <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
-            <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
-            <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
-            <option value="Mahasiswa">Mahasiswa</option>
-            <option value="Umum">Umum</option>
-          </select>
+          <input type="text" id="filterGrade" list="filterGradeList" value="Semua Jenjang / Kelas" placeholder="Pilih atau ketik kelas..." />
+          <datalist id="filterGradeList"></datalist>
         </div>
 
         <div class="field">
           <label for="filterSubject">Mata Pelajaran</label>
-          <select id="filterSubject"></select>
+          <input type="text" id="filterSubject" list="filterSubjectList" value="Semua Pelajaran" placeholder="Pilih atau ketik pelajaran..." />
+          <datalist id="filterSubjectList"></datalist>
         </div>
 
         <div class="field">
@@ -168,7 +159,7 @@
     </div>
   </div>
 
-  <script src="/static/subjects.js?v=7"></script>
+  <script src="/static/subjects.js?v=9"></script>
   <script>
     const searchInput = document.getElementById("searchArchive");
     const openFilterModalBtn = document.getElementById("openFilterModalBtn");
@@ -177,15 +168,22 @@
     const filterBtnLabel = document.getElementById("filterBtnLabel");
 
     const filterGrade = document.getElementById("filterGrade");
+    const filterGradeList = document.getElementById("filterGradeList");
     const filterSubject = document.getElementById("filterSubject");
+    const filterSubjectList = document.getElementById("filterSubjectList");
     const filterType = document.getElementById("filterType");
     const filterHasImages = document.getElementById("filterHasImages");
     const applyFilterBtn = document.getElementById("applyFilterBtn");
     const resetFilterBtn = document.getElementById("resetFilterBtn");
 
+    populateGradeDatalist(filterGradeList, true);
+
     function syncFilterSubjects() {
-      populateSubjectSelect(filterSubject, filterGrade.value, { includeAllOption: true, defaultValue: "all" });
+      const gVal = filterGrade.value.trim();
+      const normalized = (!gVal || gVal.toLowerCase().startsWith("semua")) ? "all" : gVal;
+      populateSubjectDatalist(filterSubjectList, normalized, true);
     }
+    filterGrade.addEventListener("input", syncFilterSubjects);
     filterGrade.addEventListener("change", syncFilterSubjects);
     syncFilterSubjects();
 
@@ -197,8 +195,10 @@
 
     function applyFilters() {
       const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-      const g = filterGrade.value;
-      const s = filterSubject.value;
+      const gRaw = filterGrade.value.trim();
+      const sRaw = filterSubject.value.trim();
+      const g = (!gRaw || gRaw.toLowerCase().startsWith("semua")) ? "all" : gRaw.toLowerCase();
+      const s = (!sRaw || sRaw.toLowerCase().startsWith("semua")) ? "all" : sRaw.toLowerCase();
       const t = filterType.value;
       const imgOnly = filterHasImages.checked;
 
@@ -211,8 +211,8 @@
 
       document.querySelectorAll(".archive-card").forEach(card => {
         const matchSearch = card.dataset.search.includes(q);
-        const matchGrade = (g === "all") || (card.dataset.grade === g);
-        const matchSubject = (s === "all") || (card.dataset.subject === s);
+        const matchGrade = (g === "all") || (card.dataset.grade.toLowerCase().includes(g));
+        const matchSubject = (s === "all") || (card.dataset.subject.toLowerCase().includes(s));
         const matchType = (t === "all") || (card.dataset.type === t);
         const matchImg = (!imgOnly) || (card.dataset.images === "true");
         card.style.display = (matchSearch && matchGrade && matchSubject && matchType && matchImg) ? "" : "none";
@@ -225,7 +225,8 @@
       filterModalBackdrop.classList.add("hidden");
     });
     resetFilterBtn.addEventListener("click", () => {
-      filterGrade.value = "all";
+      filterGrade.value = "Semua Jenjang / Kelas";
+      filterSubject.value = "Semua Pelajaran";
       syncFilterSubjects();
       filterType.value = "all";
       filterHasImages.checked = false;

@@ -1,3 +1,15 @@
+const GRADE_LEVELS = [
+  "SD",
+  "SMP Kelas 7",
+  "SMP Kelas 8",
+  "SMP Kelas 9",
+  "SMA/SMK Kelas 10",
+  "SMA/SMK Kelas 11",
+  "SMA/SMK Kelas 12",
+  "Mahasiswa",
+  "Umum"
+];
+
 const SUBJECTS_BY_GRADE = {
   "SD": [
     "Umum",
@@ -7,7 +19,9 @@ const SUBJECTS_BY_GRADE = {
     "Bahasa Indonesia",
     "Bahasa Inggris",
     "PPKn",
+    "Pendidikan Agama",
     "Seni Budaya",
+    "PJOK",
     "Informatika Dasar"
   ],
   "SMP Kelas 7": [
@@ -20,7 +34,9 @@ const SUBJECTS_BY_GRADE = {
     "PPKn",
     "Informatika",
     "Seni Budaya",
-    "Prakarya"
+    "Prakarya",
+    "Pendidikan Agama",
+    "PJOK"
   ],
   "SMP Kelas 8": [
     "Umum",
@@ -32,7 +48,9 @@ const SUBJECTS_BY_GRADE = {
     "PPKn",
     "Informatika",
     "Seni Budaya",
-    "Prakarya"
+    "Prakarya",
+    "Pendidikan Agama",
+    "PJOK"
   ],
   "SMP Kelas 9": [
     "Umum",
@@ -44,11 +62,14 @@ const SUBJECTS_BY_GRADE = {
     "PPKn",
     "Informatika",
     "Seni Budaya",
-    "Prakarya"
+    "Prakarya",
+    "Pendidikan Agama",
+    "PJOK"
   ],
   "SMA/SMK Kelas 10": [
     "Umum",
     "Matematika",
+    "Matematika Lanjut",
     "Fisika",
     "Kimia",
     "Biologi",
@@ -56,14 +77,19 @@ const SUBJECTS_BY_GRADE = {
     "Geografi",
     "Sejarah",
     "Sosiologi",
+    "Antropologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
+    "Bahasa Jepang / Asing",
     "PPKn",
-    "Informatika"
+    "Informatika",
+    "Seni Budaya",
+    "Prakarya & Kewirausahaan"
   ],
   "SMA/SMK Kelas 11": [
     "Umum",
     "Matematika",
+    "Matematika Lanjut",
     "Fisika",
     "Kimia",
     "Biologi",
@@ -72,14 +98,19 @@ const SUBJECTS_BY_GRADE = {
     "Geografi",
     "Sejarah",
     "Sosiologi",
+    "Antropologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
+    "Bahasa Jepang / Asing",
     "PPKn",
-    "Informatika"
+    "Informatika",
+    "Seni Budaya",
+    "Kewirausahaan"
   ],
   "SMA/SMK Kelas 12": [
     "Umum",
     "Matematika",
+    "Matematika Lanjut",
     "Fisika",
     "Kimia",
     "Biologi",
@@ -88,29 +119,47 @@ const SUBJECTS_BY_GRADE = {
     "Geografi",
     "Sejarah",
     "Sosiologi",
+    "Antropologi",
     "Bahasa Indonesia",
     "Bahasa Inggris",
+    "Bahasa Jepang / Asing",
     "PPKn",
-    "Informatika"
+    "Informatika",
+    "Seni Budaya",
+    "Kewirausahaan"
   ],
   "Mahasiswa": [
     "Umum",
     "Algoritma & Pemrograman",
+    "Struktur Data",
     "Jaringan Komputer",
     "Cloud Computing",
     "Sistem Digital",
     "Basis Data",
     "AI / Prompt Engineering",
+    "Machine Learning",
     "Rekayasa Perangkat Lunak",
     "Keamanan Siber",
     "Sistem Operasi",
-    "Statistika & Kalkulus",
+    "Pemrograman Mobile",
+    "Pemrograman Web",
+    "Interaksi Manusia & Komputer",
+    "Statistika & Probabilitas",
+    "Kalkulus & Aljabar Linear",
+    "Matematika Diskrit",
     "Ekonomi & Bisnis",
+    "Kewirausahaan",
     "Manajemen",
+    "Akuntansi Keuangan",
     "Hukum",
     "Psikologi",
+    "Ilmu Komunikasi",
     "Kedokteran / Kesehatan",
-    "Teknik Sipil / Mesin"
+    "Farmasi",
+    "Teknik Sipil",
+    "Teknik Elektro",
+    "Teknik Industri",
+    "Arsitektur"
   ],
   "Umum": [
     "Umum",
@@ -118,49 +167,46 @@ const SUBJECTS_BY_GRADE = {
     "Sains & Teknologi",
     "Teknologi Informasi",
     "Bisnis & Keuangan",
-    "Bahasa",
+    "Kewirausahaan",
+    "Bahasa & Sastra",
     "Pengetahuan Umum"
   ]
 };
 
-function populateSubjectSelect(selectEl, grade, options = {}) {
-  const { includeAllOption = false, includeCustomOption = false, defaultValue = null } = options;
-  let list = [];
-  if (grade === "all") {
+function getSubjectsForGrade(grade) {
+  if (!grade || grade === "all" || grade.toLowerCase() === "semua") {
     const allSet = new Set();
     Object.values(SUBJECTS_BY_GRADE).forEach(arr => arr.forEach(s => allSet.add(s)));
-    list = Array.from(allSet);
-  } else {
-    list = SUBJECTS_BY_GRADE[grade] || SUBJECTS_BY_GRADE["Umum"];
+    return Array.from(allSet);
   }
+  return SUBJECTS_BY_GRADE[grade] || SUBJECTS_BY_GRADE["Umum"];
+}
 
-  const prev = selectEl.value;
-  selectEl.innerHTML = "";
-
+function populateSubjectDatalist(datalistEl, grade, includeAllOption = false) {
+  const list = getSubjectsForGrade(grade);
+  datalistEl.innerHTML = "";
   if (includeAllOption) {
     const optAll = document.createElement("option");
-    optAll.value = "all";
-    optAll.textContent = "Semua Pelajaran";
-    selectEl.appendChild(optAll);
+    optAll.value = "Semua Pelajaran";
+    datalistEl.appendChild(optAll);
   }
-
   list.forEach(subj => {
     const opt = document.createElement("option");
     opt.value = subj;
-    opt.textContent = subj;
-    selectEl.appendChild(opt);
+    datalistEl.appendChild(opt);
   });
+}
 
-  if (includeCustomOption) {
-    const optCustom = document.createElement("option");
-    optCustom.value = "Lainnya";
-    optCustom.textContent = "Lainnya (Ketik Sendiri)";
-    selectEl.appendChild(optCustom);
+function populateGradeDatalist(datalistEl, includeAllOption = false) {
+  datalistEl.innerHTML = "";
+  if (includeAllOption) {
+    const optAll = document.createElement("option");
+    optAll.value = "Semua Jenjang / Kelas";
+    datalistEl.appendChild(optAll);
   }
-
-  if (defaultValue && Array.from(selectEl.options).some(o => o.value === defaultValue)) {
-    selectEl.value = defaultValue;
-  } else if (Array.from(selectEl.options).some(o => o.value === prev)) {
-    selectEl.value = prev;
-  }
+  GRADE_LEVELS.forEach(g => {
+    const opt = document.createElement("option");
+    opt.value = g;
+    datalistEl.appendChild(opt);
+  });
 }

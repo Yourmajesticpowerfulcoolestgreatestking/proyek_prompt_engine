@@ -6,10 +6,10 @@ const fileNameLabel = document.getElementById("fileNameLabel");
 
 const quizTitleInput = document.getElementById("quizTitleInput");
 const quizDescInput = document.getElementById("quizDescInput");
-const gradeLevelSelect = document.getElementById("gradeLevel");
-const subjectSelect = document.getElementById("subjectSelect");
-const customSubjectGroup = document.getElementById("customSubjectGroup");
-const customSubjectInput = document.getElementById("customSubject");
+const gradeLevelInput = document.getElementById("gradeLevel");
+const gradeDatalist = document.getElementById("gradeDatalist");
+const subjectInput = document.getElementById("subjectSelect");
+const subjectDatalist = document.getElementById("subjectDatalist");
 
 const numQuestionsSelect = document.getElementById("numQuestions");
 const difficultySelect = document.getElementById("difficulty");
@@ -192,29 +192,16 @@ questionTypeSelect.addEventListener("change", syncImageControls);
 imageCountSlider.addEventListener("input", syncImageControls);
 syncImageControls();
 
+populateGradeDatalist(gradeDatalist, false);
+
 function syncSubjectsByGrade() {
-  const grade = gradeLevelSelect.value;
-  populateSubjectSelect(subjectSelect, grade, {
-    includeCustomOption: true,
-    defaultValue: grade === "Mahasiswa" ? "Jaringan Komputer" : "Umum",
-  });
-  if (subjectSelect.value === "Lainnya") {
-    customSubjectGroup.classList.remove("hidden");
-  } else {
-    customSubjectGroup.classList.add("hidden");
-  }
+  const grade = gradeLevelInput.value.trim() || "Mahasiswa";
+  populateSubjectDatalist(subjectDatalist, grade, false);
 }
 
-gradeLevelSelect.addEventListener("change", syncSubjectsByGrade);
+gradeLevelInput.addEventListener("input", syncSubjectsByGrade);
+gradeLevelInput.addEventListener("change", syncSubjectsByGrade);
 syncSubjectsByGrade();
-
-subjectSelect.addEventListener("change", () => {
-  if (subjectSelect.value === "Lainnya") {
-    customSubjectGroup.classList.remove("hidden");
-  } else {
-    customSubjectGroup.classList.add("hidden");
-  }
-});
 
 // Drag & Drop File or Folder
 const ALLOWED_EXTS = [".pdf", ".pptx", ".ppt", ".docx", ".zip", ".png", ".jpg", ".jpeg"];
@@ -284,9 +271,8 @@ generateBtn.addEventListener("click", async () => {
 
   errorBox.classList.add("hidden");
 
-  const chosenSubject = subjectSelect.value === "Lainnya"
-    ? (customSubjectInput.value.trim() || "Umum")
-    : subjectSelect.value;
+  const chosenGrade = gradeLevelInput.value.trim() || "Mahasiswa";
+  const chosenSubject = subjectInput.value.trim() || "Umum";
 
   const formData = new FormData();
   selectedFiles.forEach((f) => formData.append("files", f));
@@ -295,7 +281,7 @@ generateBtn.addEventListener("click", async () => {
   formData.append("num_questions", numQuestionsSelect.value);
   formData.append("difficulty", difficultySelect.value);
   formData.append("question_type", questionTypeSelect.value);
-  formData.append("grade_level", gradeLevelSelect.value);
+  formData.append("grade_level", chosenGrade);
   formData.append("subject", chosenSubject);
   formData.append("image_mode", enableImagesToggle.checked ? imageModeSelect.value : "text_only");
   formData.append("image_count", imageCountSlider.value);

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <link rel="stylesheet" href="/static/style.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -56,7 +56,7 @@
             </svg>
           </div>
           <p class="drop-title" id="fileNameLabel">Pilih atau seret file ke sini</p>
-          <span class="drop-sub">PDF, PPTX, DOCX, Gambar, atau ZIP</span>
+          <span class="drop-sub">PDF, PPT / PPTX, DOCX, Gambar, atau ZIP</span>
         </div>
         <button type="button" class="btn-ghost" id="pickFolderBtn" style="width:100%;margin-top:8px;">
           Atau Pilih 1 Folder Materi sekaligus
@@ -74,28 +74,15 @@
         <div class="form-grid-2">
           <div class="field">
             <label for="gradeLevel">Jenjang / Kelas</label>
-            <select id="gradeLevel">
-              <option value="Umum">Umum</option>
-              <option value="SD">SD</option>
-              <option value="SMP Kelas 7">SMP Kelas 7</option>
-              <option value="SMP Kelas 8">SMP Kelas 8</option>
-              <option value="SMP Kelas 9">SMP Kelas 9</option>
-              <option value="SMA/SMK Kelas 10">SMA/SMK Kelas 10</option>
-              <option value="SMA/SMK Kelas 11">SMA/SMK Kelas 11</option>
-              <option value="SMA/SMK Kelas 12">SMA/SMK Kelas 12</option>
-              <option value="Mahasiswa" selected>Mahasiswa</option>
-            </select>
+            <input type="text" id="gradeLevel" list="gradeDatalist" value="Mahasiswa" placeholder="Pilih atau ketik kelas..." />
+            <datalist id="gradeDatalist"></datalist>
           </div>
 
           <div class="field">
             <label for="subjectSelect">Mata Pelajaran</label>
-            <select id="subjectSelect"></select>
+            <input type="text" id="subjectSelect" list="subjectDatalist" value="Jaringan Komputer" placeholder="Pilih atau ketik pelajaran..." />
+            <datalist id="subjectDatalist"></datalist>
           </div>
-        </div>
-
-        <div class="field hidden" id="customSubjectGroup" style="margin-top: 10px;">
-          <label for="customSubject">Nama Pelajaran / Kategori</label>
-          <input type="text" id="customSubject" placeholder="Misal: Fisika Kuantum, Sejarah, dll." />
         </div>
 
         <div class="field" style="margin-top: 10px;">
@@ -296,7 +283,7 @@
     </div>
   </aside>
 
-  <script src="/static/subjects.js?v=8"></script>
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/subjects.js?v=9"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>
